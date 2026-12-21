@@ -214,6 +214,80 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
 }
 .word-item:last-child { border-bottom: none; }
 .hidden { display: none !important; }
+
+/* Firebase Diagnostics */
+.diag-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  font-size: 0.92em;
+  line-height: 1.5;
+}
+.diag-box.ok { border-color: var(--green); background: var(--green-soft); }
+.diag-box.warn { border-color: var(--amber); background: var(--amber-soft); }
+.diag-box.err { border-color: var(--red); background: var(--red-soft); }
+.diag-head {
+  font-weight: 700;
+  font-size: 1.04em;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.diag-meta {
+  font-size: 0.88em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.diag-url {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: Consolas, Menlo, Monaco, monospace;
+  font-size: 0.86em;
+  word-break: break-all;
+  margin: 6px 0 10px;
+  color: var(--text);
+}
+.diag-step {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.diag-step.ok { border-left-color: var(--green); }
+.diag-step.warn { border-left-color: var(--amber); }
+.diag-step.err { border-left-color: var(--red); }
+.diag-pre {
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-family: Consolas, Menlo, Monaco, monospace;
+  font-size: 0.84em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+  margin: 6px 0 0;
+  max-height: 220px;
+}
+.diag-advice {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+.diag-advice ul { margin: 6px 0 0; padding-left: 20px; }
+.diag-advice li { margin-bottom: 4px; }
+.fb-label { display: block; font-size: 0.86em; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -408,16 +482,24 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
 
     <div class="card">
       <h2>☁️ Đồng bộ iPhone ↔ Windows (Firebase Realtime DB)</h2>
-      <p class="muted">Tùy chọn: dán đường dẫn Firebase Realtime Database (vd: <code>https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app</code>) và mã đồng bộ riêng để đồng bộ tiến độ giữa iPhone và PC.</p>
+      <p class="muted">Dán đường dẫn gốc từ <b>Build → Realtime Database → tab Data</b> (vd: <code>https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app</code>) và mã đồng bộ riêng (chữ không dấu, số, <code>-</code> hoặc <code>_</code>). Bấm <b>🩺 Kiểm tra kết nối</b> để tự chẩn đoán lỗi URL/Rules.</p>
       <div class="grid-2" style="margin-bottom:10px;">
-        <input type="url" id="fb-url" class="input-box" placeholder="https://...firebaseio.com">
-        <input type="text" id="fb-key" class="input-box" placeholder="Mã đồng bộ riêng (vd: minh-ows-2026)">
+        <div>
+          <label class="fb-label" for="fb-url">Đường dẫn Realtime Database:</label>
+          <input type="url" id="fb-url" class="input-box" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" placeholder="https://...firebasedatabase.app">
+        </div>
+        <div>
+          <label class="fb-label" for="fb-key">Mã đồng bộ riêng (giống hệt 2 máy):</label>
+          <input type="text" id="fb-key" class="input-box" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="vd: minh-ows-2026">
+        </div>
       </div>
       <div class="row">
         <button class="btn btn-primary btn-sm" onclick="saveFirebaseConfig()">💾 Lưu cấu hình</button>
+        <button class="btn btn-soft btn-sm" onclick="diagnoseFirebase()">🩺 Kiểm tra kết nối</button>
         <button class="btn btn-green btn-sm" onclick="syncPush()">⬆️ Đẩy tiến độ lên mây</button>
         <button class="btn btn-orange btn-sm" onclick="syncPull()">⬇️ Tải tiến độ từ mây</button>
       </div>
+      <div id="fb-diag-box" class="diag-box hidden"></div>
     </div>
 
     <div class="card">
@@ -1375,49 +1457,632 @@ async function importProgress(evt) {
   evt.target.value = '';
 }
 
-// --- Optional Firebase Realtime Database REST Sync ---
-async function saveFirebaseConfig() {
-  STATE.firebase.url = document.getElementById('fb-url').value.trim().replace(/\/+$/, '');
-  STATE.firebase.key = document.getElementById('fb-key').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+// --- Firebase Realtime Database REST Sync & Auto-Diagnostics ---
+const FB_STANDARD_RULES = JSON.stringify({
+  rules: {
+    ows_users: {
+      "$syncKey": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}, null, 2);
+
+let lastFbDiagReport = '';
+let lastFbEndpoint = '';
+
+function cleanInvisible(str) {
+  return String(str || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+}
+
+function fbParseConfig() {
+  const urlInput = document.getElementById('fb-url');
+  const keyInput = document.getElementById('fb-key');
+  const rawUrl = cleanInvisible(urlInput ? urlInput.value : STATE.firebase.url);
+  const rawKey = cleanInvisible(keyInput ? keyInput.value : STATE.firebase.key);
+
+  const warnings = [];
+  const errors = [];
+  let baseUrl = '';
+  let cleanKey = '';
+
+  if (!rawUrl) {
+    errors.push('Chưa nhập đường dẫn Firebase Realtime Database.');
+  } else {
+    let candidate = rawUrl;
+    if (!/^https?:\/\//i.test(candidate)) {
+      if (candidate.includes('firebasedatabase.app') || candidate.includes('firebaseio.com')) {
+        candidate = 'https://' + candidate;
+        warnings.push('Thiếu "https://" ở đầu URL — ứng dụng đã tự thêm https:// giúp bạn.');
+      } else {
+        errors.push('Đường dẫn phải bắt đầu bằng https:// (ví dụ: https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app).');
+      }
+    }
+    if (!errors.length) {
+      let parsed = null;
+      try { parsed = new URL(candidate); } catch { parsed = null; }
+      if (!parsed) {
+        errors.push(`Cú pháp đường dẫn không hợp lệ: "${rawUrl}".`);
+      } else {
+        const host = parsed.hostname.toLowerCase();
+        if (parsed.protocol === 'http:') {
+          warnings.push('URL đang dùng http:// thay vì https://. Nên chuyển sang https:// để tránh bị trình duyệt/iPhone chặn.');
+        }
+        if (host.includes('console.firebase.google.com')) {
+          errors.push('Bạn đang dán nhầm link trang quản trị Firebase Console (console.firebase.google.com). Hãy vào Build → Realtime Database → tab Data và sao chép link của Database ở đầu cây dữ liệu.');
+        } else if (host.includes('firestore.googleapis.com') || candidate.toLowerCase().includes('firestore')) {
+          errors.push('Link có vẻ thuộc Cloud Firestore. OWS Studio dùng Realtime Database (Build → Realtime Database), không dùng Firestore.');
+        } else {
+          baseUrl = parsed.origin;
+          if (parsed.pathname && parsed.pathname !== '/' && parsed.pathname !== '') {
+            warnings.push(`URL có phần đường dẫn thừa "${parsed.pathname}${parsed.search}" — ứng dụng đã tự rút gọn về gốc "${baseUrl}" để tránh bị gọi trùng nhánh.`);
+          } else if (parsed.search || parsed.hash) {
+            warnings.push(`URL có tham số thừa "${parsed.search}${parsed.hash}" — đã tự rút gọn về "${baseUrl}".`);
+          }
+          if (!host.endsWith('.firebasedatabase.app') && !host.endsWith('.firebaseio.com')) {
+            warnings.push(`Tên miền "${host}" không phải đuôi chuẩn *.firebasedatabase.app hoặc *.firebaseio.com. Hãy kiểm tra lại xem đã đúng link Realtime Database chưa.`);
+          }
+        }
+      }
+    }
+  }
+
+  if (!rawKey) {
+    errors.push('Chưa nhập Mã đồng bộ riêng (ví dụ: minh-ows-2026).');
+  } else {
+    cleanKey = rawKey.replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!cleanKey) {
+      errors.push(`Mã đồng bộ "${rawKey}" không còn ký tự hợp lệ sau khi lọc. Chỉ dùng chữ cái không dấu (a-z), số (0-9), dấu gạch ngang (-) hoặc gạch dưới (_).`);
+    } else if (cleanKey !== rawKey) {
+      warnings.push(`Mã đồng bộ gốc "${rawKey}" có ký tự đặc biệt/dấu/khoảng trắng — ứng dụng đã tự chuyển thành "${cleanKey}". Hãy đảm bảo cả iPhone và máy tính đều nhập đúng "${cleanKey}".`);
+    }
+  }
+
+  const endpoint = (baseUrl && cleanKey) ? `${baseUrl}/ows_users/${cleanKey}.json` : '';
+  const diagEndpoint = (baseUrl && cleanKey) ? `${baseUrl}/ows_users/${cleanKey}/_ows_diag.json` : '';
+  const testEndpoint = baseUrl ? `${baseUrl}/ows_users/test.json` : '';
+  return { rawUrl, rawKey, baseUrl, cleanKey, endpoint, diagEndpoint, testEndpoint, warnings, errors };
+}
+
+async function saveFirebaseConfig(showToast = true) {
+  const cfg = fbParseConfig();
+  if (cfg.baseUrl) {
+    STATE.firebase.url = cfg.baseUrl;
+    const urlEl = document.getElementById('fb-url');
+    if (urlEl) urlEl.value = cfg.baseUrl;
+  } else {
+    STATE.firebase.url = cfg.rawUrl.replace(/\/+$/, '');
+  }
+  if (cfg.cleanKey) {
+    STATE.firebase.key = cfg.cleanKey;
+    const keyEl = document.getElementById('fb-key');
+    if (keyEl) keyEl.value = cfg.cleanKey;
+  } else {
+    STATE.firebase.key = cfg.rawKey;
+  }
   await persistState();
-  toast('Đã lưu cấu hình Firebase!');
+
+  if (showToast) {
+    if (cfg.errors.length) {
+      renderFbDiag({
+        level: 'err',
+        title: '⚠️ Cấu hình chưa hợp lệ — hãy sửa trước khi đồng bộ',
+        cfg,
+        steps: [],
+        advice: cfg.errors.concat(cfg.warnings)
+      });
+      toast('⚠️ Cấu hình chưa hợp lệ — xem chi tiết bên dưới.');
+    } else if (cfg.warnings.length) {
+      renderFbDiag({
+        level: 'warn',
+        title: '💾 Đã lưu cấu hình (có tự điều chỉnh nhẹ)',
+        cfg,
+        steps: [],
+        advice: cfg.warnings.concat(['Bấm "🩺 Kiểm tra kết nối" để xác nhận quyền đọc/ghi với Firebase.'])
+      });
+      toast('Đã lưu & chuẩn hóa cấu hình Firebase!');
+    } else {
+      renderFbDiag({
+        level: 'ok',
+        title: '💾 Đã lưu cấu hình Firebase',
+        cfg,
+        steps: [],
+        advice: ['Bấm "🩺 Kiểm tra kết nối" để kiểm tra nhanh quyền Đọc (GET) và Ghi (PUT) trước khi đồng bộ.']
+      });
+      toast('Đã lưu cấu hình Firebase!');
+    }
+  }
+  return cfg;
+}
+
+async function fbFetchDetail(url, options = {}, timeoutMs = 10000) {
+  const method = (options.method || 'GET').toUpperCase();
+  const t0 = Date.now();
+  const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const fetchOpts = Object.assign({}, options);
+    if (controller) fetchOpts.signal = controller.signal;
+    const res = await fetch(url, fetchOpts);
+    const latencyMs = Date.now() - t0;
+    const contentType = res.headers.get('content-type') || '';
+    const rawText = await res.text();
+    let parsedJson = undefined;
+    let isJson = false;
+    try {
+      parsedJson = JSON.parse(rawText);
+      isJson = true;
+    } catch {}
+    const trimmed = rawText.trim().toLowerCase();
+    const isHtml = contentType.includes('text/html') || trimmed.startsWith('<!doctype') || trimmed.startsWith('<html');
+    return {
+      ok: res.ok && !isHtml,
+      httpOk: res.ok,
+      status: res.status,
+      statusText: res.statusText || '',
+      url,
+      finalUrl: res.url || url,
+      redirected: !!res.redirected,
+      method,
+      latencyMs,
+      contentType,
+      rawText,
+      parsedJson,
+      isJson,
+      isHtml,
+      networkError: null
+    };
+  } catch (err) {
+    const latencyMs = Date.now() - t0;
+    const isAbort = err && err.name === 'AbortError';
+    return {
+      ok: false,
+      httpOk: false,
+      status: 0,
+      statusText: isAbort ? 'TIMEOUT' : 'NETWORK_ERROR',
+      url,
+      finalUrl: url,
+      redirected: false,
+      method,
+      latencyMs,
+      contentType: '',
+      rawText: '',
+      parsedJson: undefined,
+      isJson: false,
+      isHtml: false,
+      networkError: {
+        name: (err && err.name) || 'Error',
+        message: isAbort ? `Quá thời gian chờ (${Math.round(timeoutMs / 1000)} giây) không thấy máy chủ phản hồi.` : ((err && err.message) || String(err))
+      }
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function fbTruncateRaw(text, maxLen = 700) {
+  if (text === '') return '(phản hồi rỗng)';
+  if (text.length <= maxLen) return text;
+  return text.slice(0, maxLen) + `\n... (đã rút gọn, tổng ${text.length.toLocaleString('vi-VN')} ký tự)`;
+}
+
+function fbExplainResult(r, cfg) {
+  const tips = [];
+  if (r.networkError) {
+    if (!navigator.onLine) {
+      tips.push('Thiết bị đang ở trạng thái Ngoại tuyến (Offline). Hãy bật Wi-Fi hoặc 4G rồi thử lại.');
+    } else if (r.statusText === 'TIMEOUT') {
+      tips.push('Kết nối tới máy chủ Firebase bị treo quá 10 giây. Kiểm tra lại tốc độ mạng hoặc thử đổi Wi-Fi/4G.');
+    } else {
+      tips.push(`Lỗi kết nối mạng (${r.networkError.name}: ${r.networkError.message}). Nguyên nhân thường gặp: sai tên miền URL (không tồn tại DNS), mất mạng, tường lửa/mạng chặn Firebase, hoặc tiện ích chặn quảng cáo/CORS.`);
+      if (location.protocol === 'file:') {
+        tips.push('Bạn đang mở trực tiếp từ file cục bộ (file://). Một số trình duyệt/phần mềm bảo mật có thể chặn fetch từ file://; hãy thử mở trên link GitHub Pages (https://).');
+      }
+    }
+    return tips;
+  }
+
+  if (r.isHtml) {
+    tips.push('Máy chủ trả về trang web HTML thay vì dữ liệu JSON. Khả năng cao bạn dán nhầm link trang quản trị/đăng nhập (hoặc bị redirect về trang Google). Hãy copy lại đúng đường dẫn Database ở Build → Realtime Database → tab Data.');
+    return tips;
+  }
+
+  const fbErr = (r.isJson && r.parsedJson && typeof r.parsedJson === 'object' && r.parsedJson.error) ? String(r.parsedJson.error) : '';
+  if (r.status === 401 || r.status === 403 || /permission denied/i.test(fbErr) || /permission denied/i.test(r.rawText)) {
+    tips.push('Đã kết nối ĐÚNG máy chủ Firebase, nhưng Rules đang TỪ CHỐI quyền truy cập tại đúng đường dẫn trên.');
+    tips.push('1) Kiểm tra tab Rules của Realtime Database (KHÔNG phải Cloud Firestore) đã bấm nút "Publish" chưa (chờ ~15–30 giây sau khi Publish).');
+    tips.push('2) Kiểm tra tên dự án/tiền tố tên miền ở tab Data có khớp chính xác 100% với URL trong ô phía trên không (đề phòng sửa Rules nhầm dự án Firebase khác).');
+    tips.push('3) Trong tab Rules, khối "ows_users" (viết thường, dấu gạch dưới "_", có chữ "s" cuối) phải nằm NGAY trực tiếp bên trong "rules" — không lồng bên trong nhánh khác.');
+    tips.push('4) Bấm nút "📋 Sao chép Rules chuẩn" bên dưới để dán đúng mẫu Rules vào Firebase Console → Rules → Publish.');
+    if (r.method === 'PUT' && /permission denied/i.test(fbErr)) {
+      tips.push('Nếu đọc (GET) thành công mà ghi (PUT) bị Permission denied: kiểm tra dòng ".write": true trong Rules.');
+    }
+    return tips;
+  }
+
+  if (r.status === 404) {
+    tips.push('Lỗi 404 Not Found: Không tìm thấy Realtime Database tại đường dẫn này.');
+    tips.push('Hãy vào Firebase Console → Build → Realtime Database → xác nhận đã bấm "Create Database", sau đó copy lại đúng link ở tab Data (chú ý đuôi vùng như -default-rtdb.asia-southeast1.firebasedatabase.app khác với .firebaseio.com).');
+    return tips;
+  }
+
+  if (r.status === 400) {
+    tips.push('Lỗi 400 Bad Request: Yêu cầu không hợp lệ — kiểm tra lại Mã đồng bộ (không chứa dấu chấm, dấu cách, /, $, #, [, ]) hoặc dữ liệu JSON gửi đi.');
+    if (fbErr) tips.push(`Chi tiết từ Firebase: ${fbErr}`);
+    return tips;
+  }
+
+  if (r.status === 402 || r.status === 423) {
+    tips.push(`Lỗi HTTP ${r.status}: Database có thể đang bị tạm khóa hoặc chạm giới hạn gói miễn phí Firebase (Spark). Kiểm tra mục Usage trong Firebase Console.`);
+    return tips;
+  }
+
+  if (r.status === 405) {
+    tips.push('Lỗi 405 Method Not Allowed: Địa chỉ này không chấp nhận thao tác GET/PUT của Realtime Database REST API. Hãy kiểm tra lại URL.');
+    return tips;
+  }
+
+  if (r.status >= 500) {
+    tips.push(`Lỗi máy chủ Firebase (HTTP ${r.status}). Vui lòng chờ vài phút rồi thử lại.`);
+    return tips;
+  }
+
+  if (!r.ok) {
+    tips.push(`Phản hồi bất thường HTTP ${r.status} ${r.statusText}. Kiểm tra nội dung trả về nguyên văn bên trên.`);
+  }
+  return tips;
+}
+
+function renderFbDiag({ level, title, cfg, steps = [], advice = [] }) {
+  const box = document.getElementById('fb-diag-box');
+  if (!box) return;
+  box.className = `diag-box ${level || ''}`;
+  box.classList.remove('hidden');
+
+  lastFbEndpoint = (cfg && cfg.endpoint) ? cfg.endpoint : '';
+  const nowStr = new Date().toLocaleString('vi-VN');
+  const envStr = `${location.protocol}//${location.host || '(mở file cục bộ)'}`;
+  const netStr = navigator.onLine ? 'Online (có kết nối mạng)' : 'Offline (mất mạng)';
+  const devStr = IS_IOS ? 'iPhone / iPad (iOS)' : 'Máy tính (Desktop)';
+
+  // Build plain text report for one-click copy
+  const reportLines = [
+    `=== BÁO CÁO CHẨN ĐOÁN FIREBASE — OWS Studio ===`,
+    `Thời gian: ${nowStr}`,
+    `Kết quả: ${title}`,
+    `Thiết bị: ${devStr} | Mạng: ${netStr}`,
+    `Môi trường chạy app: ${envStr}`,
+    `URL gốc đang dùng: ${(cfg && cfg.baseUrl) || '(chưa hợp lệ)'}`,
+    `Mã đồng bộ: ${(cfg && cfg.cleanKey) || '(trống)'}`,
+    `Đường dẫn gọi chính: ${(cfg && cfg.endpoint) || '(không có)'}`
+  ];
+  if (cfg && cfg.warnings && cfg.warnings.length) {
+    reportLines.push(`Cảnh báo đầu vào: ${cfg.warnings.join(' | ')}`);
+  }
+  if (cfg && cfg.errors && cfg.errors.length) {
+    reportLines.push(`Lỗi đầu vào: ${cfg.errors.join(' | ')}`);
+  }
+  steps.forEach((s, idx) => {
+    reportLines.push(``);
+    reportLines.push(`[Bước ${idx + 1}] ${s.label}`);
+    reportLines.push(`  Method & URL: ${s.method} ${s.url}`);
+    reportLines.push(`  Trạng thái: ${s.statusTextDisplay} (${s.latencyMs} ms)`);
+    if (s.redirected && s.finalUrl && s.finalUrl !== s.url) {
+      reportLines.push(`  Bị chuyển hướng tới: ${s.finalUrl}`);
+    }
+    reportLines.push(`  Phản hồi nguyên văn: ${fbTruncateRaw(s.rawDisplay, 700)}`);
+  });
+  if (advice.length) {
+    reportLines.push(``);
+    reportLines.push(`Chẩn đoán & gợi ý:`);
+    advice.forEach(a => reportLines.push(`- ${a}`));
+  }
+  lastFbDiagReport = reportLines.join('\n');
+
+  const stepsHtml = steps.map(s => {
+    const cls = s.level || (s.ok ? 'ok' : 'err');
+    const icon = cls === 'ok' ? '✅' : (cls === 'warn' ? '⚠️' : '❌');
+    return `<div class="diag-step ${cls}">
+      <div style="font-weight:700;">${icon} ${escapeHtml(s.label)} — <span>${escapeHtml(s.statusTextDisplay)}</span> <span class="muted">(${s.latencyMs} ms)</span></div>
+      <div class="diag-url" style="margin:6px 0;"><b>${escapeHtml(s.method)}</b> ${escapeHtml(s.url)}</div>
+      ${s.redirected && s.finalUrl && s.finalUrl !== s.url ? `<div class="muted" style="margin-bottom:4px;">↪️ Chuyển hướng tới: <code>${escapeHtml(s.finalUrl)}</code></div>` : ''}
+      ${s.contentType ? `<div class="muted" style="font-size:0.82em;">Content-Type: <code>${escapeHtml(s.contentType)}</code></div>` : ''}
+      <div class="muted" style="font-size:0.84em; margin-top:4px;"><b>Nội dung trả về nguyên văn:</b></div>
+      <pre class="diag-pre">${escapeHtml(fbTruncateRaw(s.rawDisplay, 700))}</pre>
+    </div>`;
+  }).join('');
+
+  const adviceHtml = advice.length
+    ? `<div class="diag-advice"><b>🔎 Chẩn đoán & Hướng xử lý:</b><ul>${advice.map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul></div>`
+    : '';
+
+  const openLinkHtml = (cfg && cfg.endpoint)
+    ? `<a class="btn btn-sm" href="${escapeHtml(cfg.endpoint)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🔗 Mở link trên trình duyệt</a>`
+    : '';
+  const copyUrlHtml = (cfg && cfg.endpoint)
+    ? `<button class="btn btn-sm" onclick="copyFbEndpoint()">📋 Chép URL gọi</button>`
+    : '';
+
+  box.innerHTML = `
+    <div class="diag-head">
+      <span>${escapeHtml(title)}</span>
+      <button class="btn btn-sm" onclick="clearFbDiag()" style="padding:4px 10px; min-height:30px;">✖ Ẩn</button>
+    </div>
+    <div class="diag-meta">
+      <b>Thời gian:</b> ${escapeHtml(nowStr)} &nbsp;|&nbsp; <b>Mạng:</b> ${escapeHtml(netStr)} &nbsp;|&nbsp; <b>Môi trường:</b> <code>${escapeHtml(envStr)}</code>
+    </div>
+    ${cfg && cfg.endpoint ? `
+      <div class="muted" style="font-size:0.86em;"><b>Đường dẫn REST đang gọi:</b></div>
+      <div class="diag-url">${escapeHtml(cfg.endpoint)}</div>
+    ` : ''}
+    ${stepsHtml}
+    ${adviceHtml}
+    <div class="row" style="margin-top:10px;">
+      ${openLinkHtml}
+      ${copyUrlHtml}
+      <button class="btn btn-sm" onclick="copyFbRules()">📋 Chép Rules chuẩn</button>
+      <button class="btn btn-sm btn-primary" onclick="copyFbDiagReport()">📋 Chép báo cáo lỗi</button>
+    </div>
+  `;
+}
+
+function clearFbDiag() {
+  const box = document.getElementById('fb-diag-box');
+  if (box) box.classList.add('hidden');
+}
+
+function copyTextSafe(text, okMsg) {
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(okMsg);
+    } catch {
+      toast('Không tự sao chép được. Bạn hãy bôi đen và chép thủ công nhé.');
+    }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function copyFbRules() { copyTextSafe(FB_STANDARD_RULES, '📋 Đã chép JSON Rules chuẩn!'); }
+function copyFbEndpoint() { if (lastFbEndpoint) copyTextSafe(lastFbEndpoint, '📋 Đã chép đường dẫn đang gọi!'); }
+function copyFbDiagReport() { if (lastFbDiagReport) copyTextSafe(lastFbDiagReport, '📋 Đã chép toàn bộ báo cáo chẩn đoán!'); }
+
+function fbBuildStepObj(label, r) {
+  const statusTextDisplay = r.networkError
+    ? `${r.statusText}: ${r.networkError.name}`
+    : `HTTP ${r.status}${r.statusText ? ' ' + r.statusText : ''}`;
+  const rawDisplay = r.networkError
+    ? `${r.networkError.name}: ${r.networkError.message}`
+    : r.rawText;
+  return {
+    label,
+    method: r.method,
+    url: r.url,
+    finalUrl: r.finalUrl,
+    redirected: r.redirected,
+    latencyMs: r.latencyMs,
+    contentType: r.contentType,
+    ok: r.ok,
+    level: r.ok ? 'ok' : 'err',
+    statusTextDisplay,
+    rawDisplay
+  };
+}
+
+async function diagnoseFirebase() {
+  const cfg = await saveFirebaseConfig(false);
+  if (cfg.errors.length) {
+    renderFbDiag({
+      level: 'err',
+      title: '❌ Chẩn đoán dừng do lỗi cấu hình đầu vào',
+      cfg,
+      steps: [],
+      advice: cfg.errors.concat(cfg.warnings)
+    });
+    toast('❌ Cấu hình URL/Mã đồng bộ chưa đúng.');
+    return;
+  }
+
+  renderFbDiag({
+    level: 'warn',
+    title: '⏳ Đang kiểm tra kết nối, quyền Đọc (GET) & quyền Ghi (PUT)...',
+    cfg,
+    steps: [],
+    advice: cfg.warnings.concat(['Vui lòng chờ vài giây...'])
+  });
+
+  const steps = [];
+  const advice = [...cfg.warnings];
+
+  // Step 1: READ test on actual endpoint
+  const rGet = await fbFetchDetail(cfg.endpoint, { method: 'GET' });
+  const getStep = fbBuildStepObj('Kiểm tra ĐỌC dữ liệu (GET)', rGet);
+  steps.push(getStep);
+
+  // If 401/403 on custom key, also probe /ows_users/test.json to check whether rule blocks whole branch
+  let rTest = null;
+  if (!rGet.ok && (rGet.status === 401 || rGet.status === 403) && cfg.cleanKey !== 'test') {
+    rTest = await fbFetchDetail(cfg.testEndpoint, { method: 'GET' });
+    steps.push(fbBuildStepObj('Kiểm tra phụ nhánh /ows_users/test.json (GET)', rTest));
+    if (rTest.ok) {
+      advice.push(`Nhánh /ows_users/test.json ĐỌC được (HTTP ${rTest.status}) nhưng "${cfg.cleanKey}" bị chặn — nghĩa là Rules của bạn đang viết cứng tên "test" thay vì biến "$syncKey".`);
+    } else if (rTest.status === 401 || rTest.status === 403) {
+      advice.push('Cả đường dẫn của bạn lẫn /ows_users/test.json đều bị Permission denied — xác nhận bộ Rules cho nhánh "ows_users" chưa được Publish hoặc đang bị lồng sai vị trí / sai Database.');
+    }
+  }
+
+  // Step 2: WRITE test on safe child node (_ows_diag.json) so real progress is NEVER overwritten
+  const rPut = await fbFetchDetail(cfg.diagEndpoint, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ping: Date.now(), source: IS_IOS ? 'iphone' : 'windows' })
+  });
+  steps.push(fbBuildStepObj('Kiểm tra GHI thử an toàn (PUT → _ows_diag.json)', rPut));
+
+  // Step 3: Clean up ping node if PUT succeeded
+  if (rPut.ok) {
+    const rDel = await fbFetchDetail(cfg.diagEndpoint, { method: 'DELETE' });
+    steps.push(fbBuildStepObj('Dọn nút kiểm tra tạm (DELETE → _ows_diag.json)', rDel));
+  }
+
+  if (rGet.ok && rPut.ok) {
+    const hasState = rGet.isJson && rGet.parsedJson && rGet.parsedJson.state;
+    advice.push(hasState
+      ? `Kết nối ĐỌC & GHI đều thông suốt! Trên mây đang có bản sao lưu cập nhật lúc ${new Date(rGet.parsedJson.updatedAt || Date.now()).toLocaleString('vi-VN')}.`
+      : 'Kết nối ĐỌC & GHI đều thông suốt! Hiện mã này chưa có tiến độ lưu trên mây (phản hồi null) — bạn có thể bấm "⬆️ Đẩy tiến độ lên mây" ngay bây giờ.'
+    );
+    renderFbDiag({ level: 'ok', title: '✅ Kết nối Firebase hoàn toàn bình thường!', cfg, steps, advice });
+    toast('✅ Firebase Đọc & Ghi đều thành công!');
+  } else {
+    const seen = new Set(advice);
+    const addTips = (arr) => arr.forEach(t => { if (!seen.has(t)) { seen.add(t); advice.push(t); } });
+    if (!rGet.ok) addTips(fbExplainResult(rGet, cfg));
+    if (!rPut.ok) addTips(fbExplainResult(rPut, cfg));
+    const mainErr = !rGet.ok ? rGet : rPut;
+    const summaryTitle = mainErr.networkError
+      ? `❌ Lỗi mạng khi gọi Firebase (${mainErr.statusText})`
+      : `❌ Firebase trả về HTTP ${mainErr.status}${mainErr.isJson && mainErr.parsedJson && mainErr.parsedJson.error ? ': ' + mainErr.parsedJson.error : ''}`;
+    renderFbDiag({ level: 'err', title: summaryTitle, cfg, steps, advice });
+    toast(summaryTitle);
+  }
 }
 
 async function syncPush() {
-  await saveFirebaseConfig();
-  if (!STATE.firebase.url || !STATE.firebase.key) { toast('Vui lòng nhập URL Firebase và Mã đồng bộ.'); return; }
-  try {
-    const res = await fetch(`${STATE.firebase.url}/ows_users/${STATE.firebase.key}.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ updatedAt: Date.now(), state: STATE })
+  const cfg = await saveFirebaseConfig(false);
+  if (cfg.errors.length) {
+    renderFbDiag({
+      level: 'err',
+      title: '❌ Không thể đẩy tiến độ: cấu hình chưa hợp lệ',
+      cfg,
+      steps: [],
+      advice: cfg.errors.concat(cfg.warnings)
     });
-    if (!res.ok) throw new Error(res.status);
+    toast('Vui lòng kiểm tra URL Firebase và Mã đồng bộ.');
+    return;
+  }
+
+  // Push progress without overwriting other devices' local Firebase credentials
+  const payloadState = Object.assign({}, STATE);
+  delete payloadState.firebase;
+
+  const r = await fbFetchDetail(cfg.endpoint, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ updatedAt: Date.now(), state: payloadState })
+  });
+  const step = fbBuildStepObj('Đẩy tiến độ học lên mây (PUT)', r);
+
+  if (r.ok) {
+    const srsCount = Object.keys(STATE.srs || {}).length;
+    const noteCount = Object.keys(STATE.notes || {}).length;
+    renderFbDiag({
+      level: 'ok',
+      title: '☁️ Đã đẩy tiến độ lên Firebase thành công!',
+      cfg,
+      steps: [step],
+      advice: cfg.warnings.concat([`Đã đồng bộ ${srsCount} thẻ SRS, ${noteCount} ghi chú cá nhân và chuỗi ${STATE.streak || 0} ngày học lên mã "${cfg.cleanKey}".`])
+    });
     toast('☁️ Đã đẩy tiến độ lên Firebase thành công!');
-  } catch (e) {
-    toast('❌ Lỗi đồng bộ lên Firebase. Kiểm tra URL và Rules.');
+  } else {
+    const advice = cfg.warnings.concat(fbExplainResult(r, cfg));
+    const errLabel = r.networkError
+      ? `${r.statusText}`
+      : `HTTP ${r.status}${r.isJson && r.parsedJson && r.parsedJson.error ? ': ' + r.parsedJson.error : ''}`;
+    renderFbDiag({
+      level: 'err',
+      title: `❌ Lỗi đẩy dữ liệu lên Firebase (${errLabel})`,
+      cfg,
+      steps: [step],
+      advice
+    });
+    toast(`❌ Lỗi đẩy lên Firebase (${errLabel}) — xem chi tiết bên dưới.`);
   }
 }
 
 async function syncPull() {
-  await saveFirebaseConfig();
-  if (!STATE.firebase.url || !STATE.firebase.key) { toast('Vui lòng nhập URL Firebase và Mã đồng bộ.'); return; }
-  try {
-    const res = await fetch(`${STATE.firebase.url}/ows_users/${STATE.firebase.key}.json`);
-    if (!res.ok) throw new Error(res.status);
-    const data = await res.json();
-    if (data && data.state) {
-      const fbKeep = STATE.firebase;
-      STATE = Object.assign(STATE, data.state);
-      STATE.firebase = fbKeep;
-      await persistState();
-      refreshAllUI();
-      toast('☁️ Đã tải tiến độ từ Firebase về máy!');
-    } else {
-      toast('Chưa có dữ liệu trên Firebase cho mã này.');
-    }
-  } catch (e) {
-    toast('❌ Lỗi tải dữ liệu từ Firebase.');
+  const cfg = await saveFirebaseConfig(false);
+  if (cfg.errors.length) {
+    renderFbDiag({
+      level: 'err',
+      title: '❌ Không thể tải tiến độ: cấu hình chưa hợp lệ',
+      cfg,
+      steps: [],
+      advice: cfg.errors.concat(cfg.warnings)
+    });
+    toast('Vui lòng kiểm tra URL Firebase và Mã đồng bộ.');
+    return;
+  }
+
+  const r = await fbFetchDetail(cfg.endpoint, { method: 'GET' });
+  const step = fbBuildStepObj('Tải tiến độ học từ mây (GET)', r);
+
+  if (!r.ok) {
+    const advice = cfg.warnings.concat(fbExplainResult(r, cfg));
+    const errLabel = r.networkError
+      ? `${r.statusText}`
+      : `HTTP ${r.status}${r.isJson && r.parsedJson && r.parsedJson.error ? ': ' + r.parsedJson.error : ''}`;
+    renderFbDiag({
+      level: 'err',
+      title: `❌ Lỗi tải dữ liệu từ Firebase (${errLabel})`,
+      cfg,
+      steps: [step],
+      advice
+    });
+    toast(`❌ Lỗi tải từ Firebase (${errLabel}) — xem chi tiết bên dưới.`);
+    return;
+  }
+
+  const data = r.isJson ? r.parsedJson : null;
+  if (data && data.state) {
+    const fbKeep = STATE.firebase;
+    const defaultPrefs = { font: 'sans', size: 'md', dark: false, voice: 'en-GB', voiceName: '' };
+    STATE = Object.assign(STATE, data.state);
+    STATE.firebase = fbKeep;
+    STATE.prefs = Object.assign(defaultPrefs, data.state.prefs || {});
+    await persistState();
+    document.getElementById('pref-font').value = STATE.prefs.font;
+    document.getElementById('pref-size').value = STATE.prefs.size;
+    document.getElementById('voice-select').value = STATE.prefs.voice;
+    const pva = document.getElementById('pref-voice-accent');
+    if (pva) pva.value = STATE.prefs.voice;
+    applyPrefs(false);
+    refreshVoiceList(false);
+    refreshAllUI();
+    const srsCount = Object.keys(STATE.srs || {}).length;
+    renderFbDiag({
+      level: 'ok',
+      title: '☁️ Đã tải tiến độ từ Firebase về máy!',
+      cfg,
+      steps: [step],
+      advice: cfg.warnings.concat([`Đã cập nhật ${srsCount} thẻ SRS, chuỗi ${STATE.streak || 0} ngày học (bản lưu lúc ${data.updatedAt ? new Date(data.updatedAt).toLocaleString('vi-VN') : 'không rõ'}).`])
+    });
+    toast('☁️ Đã tải tiến độ từ Firebase về máy!');
+  } else {
+    renderFbDiag({
+      level: 'warn',
+      title: 'ℹ️ Kết nối thành công nhưng chưa có dữ liệu cho mã này',
+      cfg,
+      steps: [step],
+      advice: cfg.warnings.concat([
+        `Máy chủ trả về "${r.rawText.trim()}" (HTTP ${r.status}) — nghĩa là kết nối URL và quyền Đọc (Rules) đều ĐÃ ĐÚNG.`,
+        `Hãy kiểm tra lại xem thiết bị kia đã bấm "⬆️ Đẩy tiến độ lên mây" với cùng Mã đồng bộ "${cfg.cleanKey}" chưa.`
+      ])
+    });
+    toast('Chưa có dữ liệu trên Firebase cho mã này.');
   }
 }
 
