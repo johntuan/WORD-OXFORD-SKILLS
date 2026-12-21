@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="OWS Studio">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Oxford Word Skills Studio — 3 Books (240 Units)</title>
+<style>
+:root {
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --text: #111827;
+  --muted: #4b5563;
+  --border: #d1d5db;
+  --primary: #1e40af;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --green: #15803d;
+  --green-soft: #dcfce7;
+  --orange: #c2410c;
+  --orange-soft: #ffedd5;
+  --red: #b91c1c;
+  --red-soft: #fee2e2;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --font-main: Tahoma, Verdana, "Segoe UI", sans-serif;
+  --fs-base: 17px;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+}
+body.font-serif { --font-main: "Times New Roman", Georgia, serif; }
+body.fs-lg { --fs-base: 19px; }
+body.fs-xl { --fs-base: 21px; }
+body.dark {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-soft: #1e3a8a44;
+  --green: #4ade80;
+  --green-soft: #14532d66;
+  --orange: #fb923c;
+  --orange-soft: #7c2d1266;
+  --red: #f87171;
+  --red-soft: #7f1d1d66;
+  --amber: #fbbf24;
+  --amber-soft: #78350f66;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-main);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand { font-weight: 700; font-size: 1.08em; color: var(--primary); display:flex; align-items:center; gap:8px; }
+.stats-pill {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.85em;
+}
+.pill {
+  padding: 4px 10px; border-radius: 999px; font-weight: 700;
+  background: var(--primary-soft); color: var(--primary);
+}
+.pill.streak { background: var(--amber-soft); color: var(--amber); }
+.pill.due { background: var(--red-soft); color: var(--red); }
+
+.container { max-width: 880px; margin: 0 auto; padding: 16px; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+h2 { margin: 0 0 12px; font-size: 1.25em; }
+h3 { margin: 0 0 10px; font-size: 1.08em; }
+.muted { color: var(--muted); font-size: 0.9em; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 16px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-weight: 700;
+  cursor: pointer; transition: 0.15s; min-height: 44px;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+.btn-orange { background: var(--orange); color: #fff; border-color: var(--orange); }
+.btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-soft { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.btn-sm { padding: 7px 12px; font-size: 0.88em; min-height: 36px; }
+.btn-block { width: 100%; }
+
+.book-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.book-tab {
+  padding: 12px 8px; border-radius: 12px; border: 2px solid var(--border);
+  background: var(--card); color: var(--text); font-weight: 700; cursor: pointer;
+  text-align: center;
+}
+.book-tab.active.basic { border-color: #16a34a; background: var(--green-soft); color: var(--green); }
+.book-tab.active.intermediate { border-color: #ea580c; background: var(--orange-soft); color: var(--orange); }
+.book-tab.active.advanced { border-color: #dc2626; background: var(--red-soft); color: var(--red); }
+
+.module-box { margin-bottom: 14px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+.module-head {
+  padding: 12px 14px; background: var(--bg); font-weight: 700;
+  display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+}
+.unit-list { display: grid; gap: 8px; padding: 12px; }
+.unit-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+  flex-wrap: wrap;
+}
+.unit-row.ready { border-left: 5px solid var(--green); }
+.unit-row.pending { opacity: 0.68; border-left: 5px solid var(--border); }
+.unit-info { flex: 1; min-width: 210px; }
+.unit-title { font-weight: 700; }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 0.78em; font-weight: 700;
+}
+.badge-ready { background: var(--green-soft); color: var(--green); }
+.badge-pending { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.badge-pos { background: var(--primary-soft); color: var(--primary); text-transform: uppercase; }
+
+/* Flashcard */
+.fc-wrap {
+  min-height: 310px; display: flex; flex-direction: column; justify-content: space-between;
+  border: 2px solid var(--primary); border-radius: 16px; padding: 22px; background: var(--card);
+}
+.fc-word { font-size: 1.85em; font-weight: 700; color: var(--primary); margin: 8px 0; word-break: break-word; }
+.fc-vi { font-size: 1.35em; font-weight: 700; color: var(--green); margin: 10px 0 6px; }
+.fc-en { color: var(--muted); margin-bottom: 10px; }
+.fc-ex {
+  background: var(--bg); border-left: 4px solid var(--primary);
+  padding: 10px 12px; border-radius: 8px; margin: 10px 0;
+}
+.fc-col {
+  background: var(--amber-soft); color: var(--amber);
+  padding: 8px 12px; border-radius: 8px; font-size: 0.92em; margin-top: 8px;
+}
+.rate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+@media (max-width: 520px) { .rate-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* Quiz */
+.opt-grid { display: grid; gap: 10px; margin-top: 14px; }
+.opt-btn {
+  text-align: left; justify-content: flex-start; padding: 14px;
+  border: 2px solid var(--border); border-radius: 12px; background: var(--card);
+  color: var(--text); font-weight: 700; cursor: pointer; min-height: 52px;
+}
+.opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+.opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+.input-box {
+  width: 100%; padding: 12px 14px; border: 2px solid var(--border);
+  border-radius: 10px; background: var(--card); color: var(--text);
+}
+.input-box:focus { outline: none; border-color: var(--primary); }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+.progress-bar { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; }
+.progress-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
+
+/* Bottom Nav */
+.bnav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bnav button {
+  border: none; background: transparent; color: var(--muted);
+  padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 0.74em; font-weight: 700; cursor: pointer;
+}
+.bnav button.active { color: var(--primary); }
+.bnav .ico { font-size: 1.4em; line-height: 1.1; }
+
+.toast {
+  position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+  background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
+  font-size: 0.9em; font-weight: 700; z-index: 100; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+.word-item {
+  border-bottom: 1px solid var(--border); padding: 12px 0;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+}
+.word-item:last-child { border-bottom: none; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">📘 OWS Studio</div>
+  <div class="stats-pill">
+    <span class="pill streak" id="hdr-streak">🔥 0 ngày</span>
+    <span class="pill due" id="hdr-due">⏰ 0 cần ôn</span>
+    <span class="pill" id="hdr-loaded">0/240 Unit</span>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<main class="container">
+  <!-- TAB 1: UNITS / LIBRARY -->
+  <section id="tab-units">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin-bottom:4px;">Thư viện 3 cuốn Oxford Word Skills</h2>
+          <div class="muted" id="summary-line">Đang tải dữ liệu...</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" onclick="startDueReview()">⏰ Ôn đến hạn (<span id="btn-due-cnt">0</span>)</button>
+          <button class="btn btn-red btn-sm" onclick="startMistakeReview()">⚠️ Từ hay sai (<span id="btn-err-cnt">0</span>)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-tabs">
+      <button class="book-tab basic" id="btab-basic" onclick="selectBook('basic')">Basic<br><span class="muted" id="cnt-basic">0/80</span></button>
+      <button class="book-tab intermediate active" id="btab-intermediate" onclick="selectBook('intermediate')">Intermediate<br><span class="muted" id="cnt-intermediate">0/80</span></button>
+      <button class="book-tab advanced" id="btab-advanced" onclick="selectBook('advanced')">Advanced<br><span class="muted" id="cnt-advanced">0/80</span></button>
+    </div>
+
+    <div class="row" style="margin-bottom:12px;">
+      <input type="text" id="unit-filter" class="input-box" style="flex:1;" placeholder="Tìm tên Unit hoặc số Unit (vd: 5, feelings, money)..." oninput="renderUnits()">
+      <label class="row muted" style="cursor:pointer; font-weight:700;">
+        <input type="checkbox" id="only-ready" onchange="renderUnits()"> Chỉ hiện Unit đã nạp
+      </label>
+    </div>
+
+    <div id="modules-container"></div>
+  </section>
+
+  <!-- TAB 2: FLASHCARD SRS -->
+  <section id="tab-srs" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <div>
+          <strong id="srs-deck-title">Flashcard SRS (Anki)</strong>
+          <div class="muted" id="srs-counter">0 / 0</div>
+        </div>
+        <div class="row">
+          <select id="voice-select" class="btn btn-sm" onchange="savePrefs()">
+            <option value="en-GB">🇬🇧 Anh-Anh</option>
+            <option value="en-US">🇺🇸 Anh-Mỹ</option>
+          </select>
+          <button class="btn btn-sm" onclick="speakCurrent(1.0)">🔊 Đọc</button>
+          <button class="btn btn-sm" onclick="speakCurrent(0.72)">🐢 Chậm</button>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="srs-bar" style="width:0%"></div></div>
+
+      <div id="srs-empty" class="hidden" style="text-align:center; padding:30px 10px;">
+        <h3>🎉 Bạn đã hoàn thành phiên ôn tập!</h3>
+        <p class="muted">Chọn một Unit khác trong Thư viện hoặc chuyển sang tab Luyện tập để làm bài tập ngữ cảnh.</p>
+        <button class="btn btn-primary" onclick="switchTab('units')">Quay lại Thư viện</button>
+      </div>
+
+      <div id="srs-card-area">
+        <div class="fc-wrap">
+          <div>
+            <div class="row" style="justify-content:space-between;">
+              <span class="badge badge-pos" id="fc-pos">WORD</span>
+              <span class="muted" id="fc-unit-tag">Unit</span>
+            </div>
+            <div class="fc-word" id="fc-word">word</div>
+            <div class="muted" id="fc-hint">Chạm "Lật thẻ" hoặc bấm phím Space để xem nghĩa & ví dụ</div>
+
+            <div id="fc-back" class="hidden">
+              <div class="fc-vi" id="fc-vi"></div>
+              <div class="fc-en" id="fc-en"></div>
+              <div class="fc-ex">
+                <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+                  <strong>Ví dụ:</strong>
+                  <button class="btn btn-sm" onclick="speakExample()">🔊 Nghe câu</button>
+                </div>
+                <div id="fc-ex"></div>
+              </div>
+              <div class="fc-col hidden" id="fc-col"></div>
+              <div style="margin-top:12px;">
+                <label class="muted" style="font-weight:700; display:block; margin-bottom:4px;">📝 Ghi chú cá nhân (tự lưu):</label>
+                <input type="text" id="fc-note" class="input-box" placeholder="Ghi mẹo nhớ, cụm hay dùng cho Writing/Speaking..." onchange="saveCurrentNote()">
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;">
+            <button id="btn-flip" class="btn btn-primary btn-block" onclick="flipCard()">👁️ Lật thẻ (Space)</button>
+            <div id="rate-area" class="rate-grid hidden">
+              <button class="btn btn-red" onclick="rateCard(1)">1. Quên<br><small>Ôn lại ngay</small></button>
+              <button class="btn btn-orange" onclick="rateCard(2)">2. Khó<br><small id="lbl-int-2">1 ngày</small></button>
+              <button class="btn btn-primary" onclick="rateCard(3)">3. Tốt<br><small id="lbl-int-3">3 ngày</small></button>
+              <button class="btn btn-green" onclick="rateCard(4)">4. Dễ<br><small id="lbl-int-4">6 ngày</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="muted" style="margin-top:10px; text-align:center;">Phím tắt Windows PC: <b>Space</b> = Lật thẻ | <b>1-4</b> = Chấm điểm | <b>A</b> = Phát âm</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PRACTICE (MEMRISE / DUOLINGO) -->
+  <section id="tab-quiz" class="hidden">
+    <div class="card">
+      <h2>🎯 Luyện tập tương tác</h2>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <label class="muted" style="font-weight:700;">Nguồn từ vựng:</label>
+          <select id="quiz-source" class="input-box" style="margin-top:4px;"></select>
+        </div>
+        <div>
+          <label class="muted" style="font-weight:700;">Chế độ bài tập:</label>
+          <select id="quiz-mode" class="input-box" style="margin-top:4px;">
+            <option value="mix">🔀 Hỗn hợp (Memrise + Duolingo)</option>
+            <option value="mc-en-vi">📝 Trắc nghiệm Anh → Việt</option>
+            <option value="mc-vi-en">📝 Trắc nghiệm Việt → Anh</option>
+            <option value="cloze">✍️ Điền từ vào câu ví dụ</option>
+            <option value="dictation">🎧 Nghe & Gõ chính tả</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="startQuiz()">▶️ Bắt đầu bài luyện (12 câu)</button>
+    </div>
+
+    <div id="quiz-stage" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <strong id="q-progress">Câu 1 / 12</strong>
+        <span class="pill" id="q-score">Điểm: 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="q-bar" style="width:0%"></div></div>
+      <div id="q-type-badge" class="badge badge-pos" style="margin-bottom:8px;"></div>
+      <div id="q-prompt" style="font-size:1.25em; font-weight:700; margin:8px 0;"></div>
+      <div id="q-sub" class="muted" style="margin-bottom:10px;"></div>
+      <div id="q-body"></div>
+      <div id="q-feedback" style="margin-top:12px; font-weight:700;"></div>
+      <button id="q-next" class="btn btn-primary btn-block hidden" style="margin-top:12px;" onclick="nextQuestion()">Câu tiếp theo →</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: DICTIONARY & SEARCH -->
+  <section id="tab-dict" class="hidden">
+    <div class="card">
+      <h2>🔎 Sổ từ vựng đã nạp</h2>
+      <div class="row" style="margin-bottom:10px;">
+        <input type="text" id="dict-search" class="input-box" style="flex:1;" placeholder="Tra từ tiếng Anh, nghĩa tiếng Việt, collocation..." oninput="renderDict()">
+        <select id="dict-filter" class="btn btn-sm" onchange="renderDict()">
+          <option value="all">Tất cả từ đã nạp</option>
+          <option value="mistakes">Chỉ từ hay sai</option>
+          <option value="notes">Chỉ từ có ghi chú</option>
+        </select>
+      </div>
+      <div class="muted" id="dict-count"></div>
+      <div id="dict-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: DATA, IMPORT PACKS & SYNC -->
+  <section id="tab-data" class="hidden">
+    <div class="card">
+      <h2>📦 Nạp thêm Unit mới (JSON Pack)</h2>
+      <p class="muted">Bạn có thể chọn <b>1 hoặc nhiều file .json</b> gói Unit (Basic / Intermediate / Advanced) cùng lúc để nạp thêm vào ứng dụng. Tiến độ học cũ được giữ nguyên 100%.</p>
+      <input type="file" id="pack-file-input" accept=".json" multiple class="hidden" onchange="importUnitPacks(event)">
+      <div class="row">
+        <button class="btn btn-green" onclick="document.getElementById('pack-file-input').click()">➕ Nạp gói Unit (.json)</button>
+        <button class="btn btn-soft" onclick="exportAllUnitsPack()">⬇️ Xuất toàn bộ từ vựng hiện có</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💾 Sao lưu & Khôi phục tiến độ</h2>
+      <p class="muted">Dữ liệu học lưu trong <b>IndexedDB</b> dung lượng lớn (chứa thoải mái cả 240 Unit). Nên xuất file sao lưu định kỳ khi học trên Safari iPhone.</p>
+      <div class="row">
+        <button class="btn btn-primary" onclick="exportProgress()">⬇️ Xuất file sao lưu tiến độ (.json)</button>
+        <input type="file" id="prog-file-input" accept=".json" class="hidden" onchange="importProgress(event)">
+        <button class="btn" onclick="document.getElementById('prog-file-input').click()">⬆️ Khôi phục tiến độ</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>☁️ Đồng bộ iPhone ↔ Windows (Firebase Realtime DB)</h2>
+      <p class="muted">Tùy chọn: dán đường dẫn Firebase Realtime Database (vd: <code>https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app</code>) và mã đồng bộ riêng để đồng bộ tiến độ giữa iPhone và PC.</p>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <input type="url" id="fb-url" class="input-box" placeholder="https://...firebaseio.com">
+        <input type="text" id="fb-key" class="input-box" placeholder="Mã đồng bộ riêng (vd: minh-ows-2026)">
+      </div>
+      <div class="row">
+        <button class="btn btn-primary btn-sm" onclick="saveFirebaseConfig()">💾 Lưu cấu hình</button>
+        <button class="btn btn-green btn-sm" onclick="syncPush()">⬆️ Đẩy tiến độ lên mây</button>
+        <button class="btn btn-orange btn-sm" onclick="syncPull()">⬇️ Tải tiến độ từ mây</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🎨 Giao diện & Font chữ</h2>
+      <div class="grid-2">
+        <div>
+          <label class="muted" style="font-weight:700;">Kiểu chữ:</label>
+          <select id="pref-font" class="input-box" style="margin-top:4px;" onchange="applyPrefs()">
+            <option value="sans">Tahoma (Mặc định rõ nét)</option>
+            <option value="serif">Times New Roman</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted" style="font-weight:700;">Cỡ chữ:</label>
+          <select id="pref-size" class="input-box" style="margin-top:4px;" onchange="applyPrefs()">
+            <option value="md">Vừa (17px)</option>
+            <option value="lg">Lớn (19px)</option>
+            <option value="xl">Rất lớn (21px)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-sm" onclick="toggleDark()">🌗 Bật/Tắt chế độ nền tối</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bnav">
+  <button id="nav-units" class="active" onclick="switchTab('units')"><span class="ico">📚</span><span>Thư viện</span></button>
+  <button id="nav-srs" onclick="switchTab('srs')"><span class="ico">🃏</span><span>Flashcard</span></button>
+  <button id="nav-quiz" onclick="switchTab('quiz')"><span class="ico">🎯</span><span>Luyện tập</span></button>
+  <button id="nav-dict" onclick="switchTab('dict')"><span class="ico">🔎</span><span>Sổ từ</span></button>
+  <button id="nav-data" onclick="switchTab('data')"><span class="ico">⚙️</span><span>Dữ liệu</span></button>
+</nav>
+
+<script>
+const CATALOG = {"basic": {"title": "Oxford Word Skills - Basic (A1-A2)", "short": "Basic", "color": "#16a34a", "modules": [{"name": "Basic English", "units": [[1, "I can understand and say numbers"], [2, "I can tell the time"], [3, "I can say days and dates"], [4, "I can say countries and nationalities"], [5, "I can use classroom vocabulary"], [6, "I can use English language words"], [7, "I can ask and answer questions about language"]]}, {"name": "People", "units": [[8, "I can give personal information"], [9, "I can fill in a form"], [10, "I can talk about my family"], [11, "I can describe physical actions"], [12, "I can name parts of the body"], [13, "I can describe people"], [14, "I can talk about character"], [15, "I can describe relationships"], [16, "I can say how I feel"]]}, {"name": "Everyday life", "units": [[17, "I can describe my routine"], [18, "I can talk about clothes"], [19, "I can buy clothes"], [20, "I can talk about money"], [21, "I can talk about the weather"], [22, "I can talk about illness"], [23, "I can get help at the chemist's"]]}, {"name": "Food and drink", "units": [[24, "I can name meat and fish"], [25, "I can name fruit and vegetables"], [26, "I can buy food in a shop"], [27, "I can order in a café"], [28, "I can order in a restaurant"]]}, {"name": "Getting around", "units": [[29, "I can get around on buses"], [30, "I can get around on trains"], [31, "I can ask for and give directions"], [32, "I can talk about roads and traffic"], [33, "I can understand signs and notices"]]}, {"name": "Places", "units": [[34, "I can talk about my country"], [35, "I can talk about my town"], [36, "I can describe the countryside"], [37, "I can talk about shops"], [38, "I can talk about my home"], [39, "I can describe a kitchen"], [40, "I can describe a bedroom and bathroom"], [41, "I can describe a living room"]]}, {"name": "Study and work", "units": [[42, "I can talk about my school"], [43, "I can talk about university"], [44, "I can name jobs"], [45, "I can describe a job"], [46, "I can talk about using a computer"], [47, "I can use email and the internet"]]}, {"name": "Hobbies and interests", "units": [[48, "I can say what I like"], [49, "I can talk about sport"], [50, "I can talk about my free time"], [51, "I can talk about music"], [52, "I can talk about films"], [53, "I can talk about the media"]]}, {"name": "Holidays", "units": [[54, "I can arrange a holiday"], [55, "I can book a hotel room"], [56, "I can communicate in an airport"], [57, "I can describe a beach holiday"], [58, "I can describe a sightseeing holiday"], [59, "I can use the bank and post office"]]}, {"name": "Social English", "units": [[60, "I can meet and greet people"], [61, "I can use special greetings"], [62, "I can ask for information"], [63, "I can ask for things"], [64, "I can invite people"], [65, "I can make suggestions"], [66, "I can offer, accept, and refuse"], [67, "I can say sorry and respond"], [68, "I can express my opinion"], [69, "I can use the phone"]]}, {"name": "Language", "units": [[70, "I can use common adjectives"], [71, "I can use common adverbs"], [72, "I can use irregular verbs"], [73, "I can use phrasal verbs"], [74, "I can use prepositions of time"], [75, "I can use time words and phrases"], [76, "I can use prepositions of place and movement"], [77, "I can use link words (1)"], [78, "I can use link words (2)"], [79, "I can use 'have' and 'have got'"], [80, "I can use 'get'"]]}]}, "intermediate": {"title": "Oxford Word Skills - Intermediate (B1-B2)", "short": "Intermediate", "color": "#ea580c", "modules": [{"name": "Learning", "units": [[1, "I can talk about vocabulary learning"], [2, "I can describe my progress and aims"], [3, "I can understand a learner's dictionary"], [4, "I can talk about English punctuation"]]}, {"name": "People", "units": [[5, "I can talk about appearance"], [6, "I can talk about character"], [7, "I can describe my feelings"], [8, "I can talk about relationships"], [9, "I can talk about families"], [10, "I can talk about weddings and funerals"]]}, {"name": "The world around us", "units": [[11, "I can describe the universe"], [12, "I can talk about rivers and the sea"], [13, "I can describe the climate"], [14, "I can describe natural disasters"], [15, "I can describe animals and insects"]]}, {"name": "Daily life", "units": [[16, "I can describe a range of food"], [17, "I can talk about diets and cooking"], [18, "I can talk about money"], [19, "I can talk about sleep"], [20, "I can talk about injuries"], [21, "I can talk about cars and driving"], [22, "I can describe travel problems and accidents"], [23, "I can talk about clothes and fashion"]]}, {"name": "Getting things done", "units": [[24, "I can describe a visit to the dentist"], [25, "I can describe hospital procedures"], [26, "I can explain household tasks"], [27, "I can describe housework"], [28, "I can talk to a hairdresser"]]}, {"name": "Describing things", "units": [[29, "I can describe urban life"], [30, "I can describe parts of a building"], [31, "I can describe objects"], [32, "I can describe the senses"], [33, "I can describe a painting"], [34, "I can describe actions"]]}, {"name": "Social and political issues", "units": [[35, "I can talk about crime"], [36, "I can describe the justice system"], [37, "I can discuss health issues"], [38, "I can talk about politics"], [39, "I can talk about war and peace"], [40, "I can talk about events in history"]]}, {"name": "Media and entertainment", "units": [[41, "I can understand newspapers"], [42, "I can talk about films"], [43, "I can talk about art and photography"], [44, "I can talk about music"], [45, "I can talk about people and places in sport"], [46, "I can describe sporting events"], [47, "I can talk about books"], [48, "I can describe festivals"]]}, {"name": "Work and study", "units": [[49, "I can get through exams"], [50, "I can describe university life"], [51, "I can apply for a job"], [52, "I can describe jobs"], [53, "I can describe a career"], [54, "I can describe working conditions"]]}, {"name": "Business", "units": [[55, "I can talk about finance"], [56, "I can talk about companies"], [57, "I can describe a successful business"], [58, "I can discuss marketing"]]}, {"name": "Social English", "units": [[59, "I can express probability"], [60, "I can explain similarities and differences"], [61, "I can make arrangements to meet"], [62, "I can discuss my likes and dislikes"], [63, "I can give my opinion"], [64, "I can talk about rules"], [65, "I can discuss hopes and plans"], [66, "I can express dissatisfaction"], [67, "I can understand warnings"]]}, {"name": "Language", "units": [[68, "I can use link words"], [69, "I can use a range of adjectives"], [70, "I can express time and place"], [71, "I can use prepositions in phrases"], [72, "I can use prefixes"], [73, "I can use suffixes"], [74, "I can use verb patterns"], [75, "I can use phrasal verbs"], [76, "I can use a range of adverbs"]]}, {"name": "Styles of English", "units": [[77, "I can recognize informal English"], [78, "I can write a formal letter"], [79, "I can understand abbreviations and short forms"], [80, "I can understand American English"]]}]}, "advanced": {"title": "Oxford Word Skills - Advanced (C1-C2)", "short": "Advanced", "color": "#dc2626", "modules": [{"name": "Expanding your vocabulary", "units": [[1, "I can talk about meaning and style"], [2, "I can use familiar words in a new way"], [3, "I can use compounds"], [4, "I can use a range of collocations"], [5, "I can use a dictionary productively"], [6, "I can build word families"]]}, {"name": "The body", "units": [[7, "I can describe the human body"], [8, "I can talk about body language"], [9, "I can describe physical movement"], [10, "I can describe sounds"], [11, "I can describe sight"], [12, "I can describe touch, smell, and taste"], [13, "I can describe illness and injuries"]]}, {"name": "You and other people", "units": [[14, "I can discuss aspects of character"], [15, "I can talk about feelings"], [16, "I can talk about relationships"], [17, "I can talk about people I admire and loathe"], [18, "I can talk about behaviour"], [19, "I can talk about manners"]]}, {"name": "Leisure and lifestyle", "units": [[20, "I can talk about food"], [21, "I can talk about holidays"], [22, "I can talk about plays and films"], [23, "I can talk about competitive sport"], [24, "I can talk about gardens and nature"], [25, "I can talk about shopping habits"], [26, "I can talk about socializing"]]}, {"name": "A changing world", "units": [[27, "I can talk about change"], [28, "I can talk about energy conservation"], [29, "I can discuss wildlife under threat"], [30, "I can describe medical advances"], [31, "I can talk about communication technology"], [32, "I can talk about migration"]]}, {"name": "Institutions", "units": [[33, "I can discuss health services"], [34, "I can talk about local government"], [35, "I can talk about crime and the police"], [36, "I can discuss prisons"], [37, "I can talk about the armed forces"]]}, {"name": "News and current affairs", "units": [[38, "I can understand news headlines"], [39, "I can understand news journalism"], [40, "I can read human interest stories"], [41, "I can talk about celebrity"], [42, "I can discuss political beliefs"], [43, "I can talk about areas of conflict"]]}, {"name": "Work and finance", "units": [[44, "I can explain job benefits"], [45, "I can describe ways of working"], [46, "I can talk about the business world"], [47, "I can talk about money markets"], [48, "I can talk about personal finance"], [49, "I can discuss time management"], [50, "I can discuss workplace disputes"], [51, "I can talk about office problems"]]}, {"name": "Concepts", "units": [[52, "I can describe cause and effect"], [53, "I can talk about truth and lies"], [54, "I can discuss problems and solutions"], [55, "I can describe old and new"], [56, "I can talk about success and failure"], [57, "I can describe the past, present, and future"]]}, {"name": "Spoken English", "units": [[58, "I can use everyday language"], [59, "I can use idioms and set phrases (1)"], [60, "I can use idioms and set phrases (2)"], [61, "I can use set phrases with two key words"], [62, "I can use similes"], [63, "I can use a range of phrasal verbs"], [64, "I can use discourse markers"], [65, "I can use vague language"], [66, "I can use sayings and proverbs"]]}, {"name": "Written English", "units": [[67, "I can write a formal letter"], [68, "I can use formal link words"], [69, "I can use academic English"], [70, "I can talk about literature"], [71, "I can use scientific English"], [72, "I can use technical English"], [73, "I can use abbreviations"]]}, {"name": "Aspects of language", "units": [[74, "I can use prefixes"], [75, "I can use suffixes"], [76, "I can use words with prepositions"], [77, "I can use prepositional phrases"], [78, "I can use a range of adjectives"], [79, "I can use different types of adverb"], [80, "I can use euphemisms"]]}]}};
+const DEFAULT_UNITS = {"intermediate-1": {"book": "intermediate", "unit": 1, "module": "Learning", "title": "I can talk about vocabulary learning", "items": [{"w": "foreign", "pos": "adj", "vi": "nước ngoài, ngoại quốc", "en": "from a country that is not your own", "ex": "When you're reading in a foreign language, try to get the gist.", "col": "foreigner (n), foreign language"}, {"w": "gist", "pos": "n", "vi": "ý chính, đại ý", "en": "the general meaning of sth, not all the details", "ex": "You should try to get the gist of the text first.", "col": "get the gist of sth"}, {"w": "text", "pos": "n", "vi": "văn bản, bài đọc", "en": "the written part of a book, newspaper, etc.", "ex": "You can often go through the text again carefully.", "col": "read a text, written text"}, {"w": "recognize", "pos": "v", "vi": "nhận ra, nhận biết", "en": "know who sb is or what sth is because you've seen or heard them before", "ex": "You will meet vocabulary you don't recognize.", "col": "recognition (n)"}, {"w": "go through", "pos": "phr", "vi": "đọc kỹ, xem kỹ từ đầu đến cuối", "en": "read sth carefully from beginning to end", "ex": "Can we go through the text again together?", "col": "go through sth"}, {"w": "identify", "pos": "v", "vi": "xác định, nhận diện", "en": "recognize sth and decide what it is", "ex": "Identify the new words and phrases which seem to be important.", "col": "identify sth"}, {"w": "guess", "pos": "v", "vi": "đoán", "en": "give an answer to sth without being sure of the facts", "ex": "Try to guess the meaning from the context.", "col": "guess (n), have a guess"}, {"w": "context", "pos": "n", "vi": "ngữ cảnh, văn cảnh", "en": "the words before and after a new word that help you understand its meaning", "ex": "You can guess the meaning from the context.", "col": "in context, from the context"}, {"w": "keep a record of", "pos": "phr", "vi": "ghi chép, lưu lại", "en": "write sth down to help you remember it", "ex": "Keep a record of new words in a notebook.", "col": "record sth (v)"}, {"w": "make a note of", "pos": "phr", "vi": "ghi chú nhanh", "en": "write sth down quickly to help you remember it", "ex": "Make a note of any special information about the word.", "col": "make a note of sth"}, {"w": "formal", "pos": "adj", "vi": "trang trọng", "en": "used to appear serious or official, or when you don't know people well", "ex": "Is 'How do you do' formal?", "col": "OPP informal; formality (n), informality (n)"}, {"w": "construction", "pos": "n", "vi": "cấu trúc câu", "en": "the way words are used together in a sentence", "ex": "Is the word used in a particular kind of construction?", "col": "construct sth (v)"}, {"w": "translation", "pos": "n", "vi": "bản dịch, sự dịch", "en": "a text that has been changed from one language into another", "ex": "Write a translation if you think it helps.", "col": "translate sth (v), do a translation"}, {"w": "conversation", "pos": "n", "vi": "cuộc trò chuyện", "en": "a talk between two or more people", "ex": "We had a conversation on the phone last night.", "col": "have a conversation"}, {"w": "chat", "pos": "n", "vi": "cuộc tán gẫu thân mật", "en": "a friendly informal conversation", "ex": "I saw Joelle in town and we had a quick chat.", "col": "have a chat with sb, chat (v)"}, {"w": "discussion", "pos": "n", "vi": "cuộc thảo luận nghiêm túc", "en": "talking about something seriously", "ex": "We had a serious discussion in class today about politics.", "col": "discuss sth (v), have a discussion"}, {"w": "argument", "pos": "n", "vi": "cuộc tranh cãi", "en": "a discussion in which people disagree, often angrily", "ex": "They had an argument about money.", "col": "have an argument, argue (v)"}, {"w": "repeat", "pos": "v", "vi": "lặp lại, nhắc lại", "en": "say sth again", "ex": "Repeat new words to yourself so you know how to pronounce them.", "col": "repetition (n)"}, {"w": "explain", "pos": "v", "vi": "giải thích", "en": "make sth clear or easy to understand", "ex": "Ask someone to explain the meaning to you.", "col": "explanation (n)"}, {"w": "pronounce", "pos": "v", "vi": "phát âm", "en": "make the sound of a word or letter", "ex": "I'm not sure how to pronounce this word.", "col": "pronunciation (n)"}, {"w": "opportunity", "pos": "n", "vi": "cơ hội", "en": "a time when it is possible to do sth that you want to do", "ex": "Look for opportunities to practise speaking.", "col": "SYN chance; an opportunity to do sth"}, {"w": "experiment with", "pos": "phr", "vi": "thử nghiệm với", "en": "try sth to see what result it has", "ex": "Don't be afraid to experiment with new language.", "col": "experiment with sth"}, {"w": "make mistakes", "pos": "phr", "vi": "mắc lỗi", "en": "do something wrong (NOT do mistakes)", "ex": "Don't worry about making mistakes when speaking.", "col": "NOT do mistakes"}, {"w": "revise", "pos": "v", "vi": "ôn tập", "en": "study sth again", "ex": "It's important to revise new vocabulary regularly.", "col": "do revision (n)"}, {"w": "method", "pos": "n", "vi": "phương pháp", "en": "a way of doing sth", "ex": "There isn't one correct method of learning vocabulary.", "col": "a method of/for doing sth"}, {"w": "work", "pos": "v", "vi": "có hiệu quả, thành công", "en": "get or have the result you want", "ex": "Do what works for you when studying.", "col": "it really worked"}]}, "intermediate-2": {"book": "intermediate", "unit": 2, "module": "Learning", "title": "I can describe my progress and aims", "items": [{"w": "enthusiastic", "pos": "adj", "vi": "nhiệt tình, hào hứng", "en": "very interested in sth or excited by it", "ex": "When I started learning English, I was very enthusiastic.", "col": "enthusiasm (n)"}, {"w": "motivated", "pos": "adj", "vi": "có động lực", "en": "really wanting to do sth", "ex": "You need to stay motivated when studying alone.", "col": "motivation (n)"}, {"w": "after a while", "pos": "phr", "vi": "sau một thời gian", "en": "after a period of time", "ex": "After a while my pronunciation improved.", "col": "for a while"}, {"w": "improve", "pos": "v", "vi": "cải thiện, tiến bộ", "en": "become better", "ex": "My English is improving every month.", "col": "SYN get better, make progress; improvement (n)"}, {"w": "express", "pos": "v", "vi": "diễn đạt, bày tỏ", "en": "say or show what you think or feel", "ex": "I was able to express basic ideas quite effectively.", "col": "express ideas/feelings"}, {"w": "effectively", "pos": "adv", "vi": "một cách hiệu quả", "en": "in a way that gives you the result you want", "ex": "She did the work very effectively.", "col": "effective (adj)"}, {"w": "obvious", "pos": "adj", "vi": "rõ ràng, hiển nhiên", "en": "easily seen and understood", "ex": "It was obvious that I was getting better.", "col": "SYN clear"}, {"w": "encouraging", "pos": "adj", "vi": "khích lệ, đáng mừng", "en": "giving you hope and making you want to continue", "ex": "Seeing my progress was very encouraging.", "col": "encourage (v), encouragement (n)"}, {"w": "accurately", "pos": "adv", "vi": "một cách chính xác", "en": "with no mistakes", "ex": "There were words I couldn't use accurately.", "col": "accurate (adj)"}, {"w": "be aware of", "pos": "phr", "vi": "nhận thức được, biết về", "en": "know about sth", "ex": "I think I was more aware of my mistakes.", "col": "aware of sth"}, {"w": "frustrating", "pos": "adj", "vi": "gây nản lòng, bực bội", "en": "making you annoyed because you cannot do sth you want to do", "ex": "It's frustrating when you can't understand native speakers.", "col": "frustration (n)"}, {"w": "goal", "pos": "n", "vi": "mục tiêu", "en": "a thing you want to be able to do in the future", "ex": "My main goal is to reach IELTS 7.0.", "col": "SYN aim; achieve a goal"}, {"w": "everyday", "pos": "adj", "vi": "hằng ngày, thông thường", "en": "normal or usual", "ex": "I understand everyday English quite well.", "col": "everyday life/English"}, {"w": "expand", "pos": "v", "vi": "mở rộng", "en": "become bigger or make sth bigger", "ex": "My vocabulary needs to expand for academic reading.", "col": "expand vocabulary/business"}, {"w": "a wide range", "pos": "phr", "vi": "nhiều, đa dạng", "en": "a large number of different things", "ex": "I want to understand a wide range of subjects.", "col": "a wide range of sth"}, {"w": "complex", "pos": "adj", "vi": "phức tạp", "en": "not simple; often difficult to understand", "ex": "I'd like to express more complex ideas.", "col": "SYN complicated"}, {"w": "fluent", "pos": "adj", "vi": "lưu loát, trôi chảy", "en": "able to speak a foreign language easily and well", "ex": "I'd like to be more fluent when I'm speaking.", "col": "fluently (adv)"}, {"w": "in detail", "pos": "phr", "vi": "chi tiết, cặn kẽ", "en": "fully and including a lot of information", "ex": "She described the process in detail.", "col": "talk about sth in detail"}, {"w": "appropriate", "pos": "adj", "vi": "phù hợp, thích hợp", "en": "right or suitable in a particular situation", "ex": "I need to get better at using appropriate language.", "col": "OPP inappropriate"}, {"w": "relevant to", "pos": "adj", "vi": "liên quan đến, hữu ích cho", "en": "useful for and connected to sth", "ex": "I want to read texts that are relevant to my work.", "col": "OPP irrelevant"}, {"w": "specialized", "pos": "adj", "vi": "chuyên ngành, chuyên sâu", "en": "having or needing a lot of special knowledge", "ex": "Some of these articles contain quite specialized language.", "col": "specialized knowledge/vocabulary"}, {"w": "contain", "pos": "v", "vi": "chứa đựng (bên trong)", "en": "have sth inside or as part of it", "ex": "This yoghurt doesn't contain any fat.", "col": "Spotlight: box contains magazines"}, {"w": "include", "pos": "v", "vi": "bao gồm (là một phần của)", "en": "have sth as one part of the whole", "ex": "The hotel price includes dinner.", "col": "Spotlight: price includes service"}]}, "intermediate-3": {"book": "intermediate", "unit": 3, "module": "Learning", "title": "I can understand a learner's dictionary", "items": [{"w": "definition", "pos": "n", "vi": "định nghĩa", "en": "an exact statement of what a word or phrase means", "ex": "Different meanings are given in the definitions.", "col": "define sth (v)"}, {"w": "avoid", "pos": "v", "vi": "tránh", "en": "try not to do or experience sth", "ex": "The dictionary helps you avoid making mistakes.", "col": "avoid doing sth"}, {"w": "idiom", "pos": "n", "vi": "thành ngữ", "en": "a group of words whose meaning is different from the individual words", "ex": "Idioms and phrasal verbs are at the end of the entry.", "col": "SYN expression"}, {"w": "entry", "pos": "n", "vi": "mục từ (trong từ điển)", "en": "one of a list of items included in a dictionary or list", "ex": "In a dictionary, foreigner comes after the entry for foreign.", "col": "dictionary entry"}, {"w": "provide", "pos": "v", "vi": "cung cấp", "en": "give sth to sb or make sth available for sb", "ex": "Examples of usage are provided in bold.", "col": "provide sth"}, {"w": "collocation", "pos": "n", "vi": "cụm từ cố định hay đi cùng nhau", "en": "words that are often used together", "ex": "Make a mistake and take a photo are common collocations.", "col": "strong collocation"}, {"w": "style", "pos": "n", "vi": "văn phong, phong cách ngôn ngữ", "en": "the way sth is written or spoken (formal, informal, etc.)", "ex": "A dictionary helps you check the style of a word.", "col": "formal/informal style"}, {"w": "for instance", "pos": "phr", "vi": "ví dụ như", "en": "for example", "ex": "Dictionaries have many uses: for instance, checking pronunciation.", "col": "SYN for example"}, {"w": "slang", "pos": "n", "vi": "tiếng lóng", "en": "very informal words or phrases used in spoken language", "ex": "He uses a lot of slang when talking to friends.", "col": "slang word/phrase"}, {"w": "offensive", "pos": "adj", "vi": "xúc phạm, thô lỗ", "en": "rude and likely to upset sb", "ex": "What she said was extremely offensive.", "col": "offend sb (v)"}, {"w": "symbol", "pos": "n", "vi": "ký hiệu", "en": "a letter, number, or sign that has a particular meaning", "ex": "Phonetic symbols help with pronunciation.", "col": "phonetic symbols"}, {"w": "syllable", "pos": "n", "vi": "âm tiết", "en": "a part of a word which contains a vowel sound", "ex": "Go has one syllable and prefer has two syllables.", "col": "stressed syllable"}, {"w": "relate", "pos": "v", "vi": "liên kết, liên hệ", "en": "connect sth to sth", "ex": "A good dictionary teaches you related words.", "col": "related (adj), relate sth to sth"}, {"w": "build", "pos": "v", "vi": "xây dựng, tăng cường", "en": "make sth bigger; increase sth", "ex": "Reading helps you build your vocabulary.", "col": "build vocabulary"}, {"w": "select", "pos": "v", "vi": "lựa chọn (trang trọng hơn choose)", "en": "choose sth (more formal than choose)", "ex": "Make sure you select the right definition for the context.", "col": "SYN choose; selection (n)"}, {"w": "stress", "pos": "v", "vi": "nhấn trọng âm; nhấn mạnh", "en": "say a syllable or word with extra loudness; say sth is important", "ex": "The stress is on the second syllable in 'mistake'.", "col": "stress (n), stressed syllable"}, {"w": "emphasize", "pos": "v", "vi": "nhấn mạnh", "en": "say with extra loudness or show sth is important", "ex": "Don't emphasize every word when you speak.", "col": "emphasis (n) on sth"}, {"w": "fault", "pos": "n", "vi": "lỗi, trách nhiệm; lỗi kỹ thuật", "en": "who is responsible for sth bad; a technical weakness", "ex": "The accident wasn't my fault; the other driver pulled out.", "col": "a technical fault; compare error/mistake"}]}, "intermediate-4": {"book": "intermediate", "unit": 4, "module": "Learning", "title": "I can talk about English punctuation", "items": [{"w": "full stop", "pos": "n", "vi": "dấu chấm (.)", "en": "the punctuation mark (.) used at the end of a sentence", "ex": "A full stop is missing at the end of the sentence.", "col": "US: period"}, {"w": "comma", "pos": "n", "vi": "dấu phẩy (,)", "en": "the punctuation mark (,) used like a pause in speech", "ex": "Use a comma to separate parts of a sentence.", "col": "add/omit a comma"}, {"w": "colon", "pos": "n", "vi": "dấu hai chấm (:)", "en": "the mark (:) used to introduce further details or a list", "ex": "A colon is often used before a list of items.", "col": "use a colon"}, {"w": "semicolon", "pos": "n", "vi": "dấu chấm phẩy (;)", "en": "the mark (;) used between two closely connected clauses", "ex": "I looked in the fridge; it was empty.", "col": "instead of a full stop"}, {"w": "question mark", "pos": "n", "vi": "dấu chấm hỏi (?)", "en": "the mark (?) at the end of a question", "ex": "Don't forget the question mark after 'What are you doing?'", "col": "punctuation mark"}, {"w": "exclamation mark", "pos": "n", "vi": "dấu chấm than (!)", "en": "the mark (!) used to show strong feeling", "ex": "Congratulations! ends with an exclamation mark.", "col": "US: exclamation point"}, {"w": "apostrophe", "pos": "n", "vi": "dấu nháy đơn (')", "en": "the mark (') used in contractions and possessives", "ex": "This is my boyfriend's watch needs an apostrophe.", "col": "it's, boyfriend's"}, {"w": "hyphen", "pos": "n", "vi": "dấu gạch nối (-)", "en": "the short line (-) joining two words", "ex": "A five-minute walk has a hyphen between five and minute.", "col": "hyphenated compound"}, {"w": "dash", "pos": "n", "vi": "dấu gạch ngang (—)", "en": "the longer line (–) separating extra thoughts", "ex": "A five-minute walk – and he still took a taxi.", "col": "compare hyphen"}, {"w": "brackets", "pos": "n", "vi": "dấu ngoặc đơn ( )", "en": "the curved marks ( ) around extra information", "ex": "You can use brackets to separate extra information.", "col": "in brackets; US: parentheses"}, {"w": "slash", "pos": "n", "vi": "dấu gạch chéo (/)", "en": "the mark (/) separating alternatives", "ex": "A slash separates alternatives such as single/married.", "col": "forward slash"}, {"w": "quotation marks", "pos": "n", "vi": "dấu ngoặc kép (' ' / \" \")", "en": "the marks around direct speech or quotes", "ex": "'It's only me,' he said uses quotation marks.", "col": "inverted commas"}, {"w": "abbreviation", "pos": "n", "vi": "từ viết tắt", "en": "a short form of a word", "ex": "Prep. is an abbreviation of preposition.", "col": "e.g. a.m., p.m."}, {"w": "capital letter", "pos": "n", "vi": "chữ in hoa", "en": "A, B, C (contrasted with small letters a, b, c)", "ex": "Each new sentence must begin with a capital letter.", "col": "OPP small letter"}, {"w": "pause", "pos": "n", "vi": "sự ngừng lại, khoảng dừng", "en": "a short period of time when sb stops talking", "ex": "A comma in writing is like a pause in speech.", "col": "a long pause"}, {"w": "separate", "pos": "v", "vi": "tách rời, ngăn cách", "en": "keep people or things away from each other", "ex": "You can use brackets to separate extra information.", "col": "SYN divide"}, {"w": "list", "pos": "n", "vi": "danh sách", "en": "a series of names, items, or numbers", "ex": "I wrote a list of irregular verbs in my notebook.", "col": "a shopping list, a list of"}, {"w": "omit", "pos": "v", "vi": "bỏ qua, lược bỏ (trang trọng)", "en": "not include sth (formal)", "ex": "A comma is often omitted before 'and' in British English.", "col": "FML; SYN leave sth out"}, {"w": "interrupt", "pos": "v", "vi": "ngắt quãng, làm gián đoạn", "en": "occur in the middle of sth and stop it continuing", "ex": "The director had to interrupt the lesson.", "col": "interrupt the progression"}, {"w": "details", "pos": "n", "vi": "thông tin chi tiết", "en": "small pieces of information about sth", "ex": "You have to give details of your work experience.", "col": "further details"}, {"w": "instead of", "pos": "prep", "vi": "thay vì", "en": "in the place of sb/sth", "ex": "I would use this dictionary instead of the other one.", "col": "instead of doing sth"}, {"w": "connect", "pos": "v", "vi": "nối, kết nối", "en": "put two or more things together", "ex": "We often use 'and' or 'but' to connect two parts of a sentence.", "col": "SYN join"}, {"w": "such as", "pos": "phr", "vi": "chẳng hạn như", "en": "used to introduce an example", "ex": "Use more adjectives such as beautiful and attractive.", "col": "SYN like"}, {"w": "alternative", "pos": "n", "vi": "sự lựa chọn thay thế", "en": "one of two or more things that you can choose between", "ex": "You can use a full stop, or the alternative is a semicolon.", "col": "an alternative to sth"}]}, "intermediate-5": {"book": "intermediate", "unit": 5, "module": "People", "title": "I can talk about appearance", "items": [{"w": "male", "pos": "adj", "vi": "nam giới, giống đực", "en": "relating to men and boys", "ex": "Men and boys are male; women and girls are female.", "col": "OPP female"}, {"w": "broad shoulders", "pos": "phr", "vi": "vai rộng", "en": "wide shoulders", "ex": "He's got broad shoulders and is well built.", "col": "broad-shouldered"}, {"w": "well built", "pos": "adj", "vi": "vạm vỡ, thân hình chắc khỏe", "en": "with a solid, strong body", "ex": "Emilio is well built with broad shoulders.", "col": "SYN stocky"}, {"w": "skinny", "pos": "adj", "vi": "gầy gò (mang nghĩa chê)", "en": "very thin, not in an attractive way", "ex": "He's tall and skinny, but he's in good shape.", "col": "compare slim (positive)"}, {"w": "in good shape", "pos": "phr", "vi": "có thân hình cân đối, khỏe mạnh", "en": "in good physical condition", "ex": "My boss is in his forties but still in good shape.", "col": "OPP in bad shape"}, {"w": "thick eyebrows", "pos": "phr", "vi": "lông mày rậm", "en": "eyebrows with a lot of hair", "ex": "He's got thick eyebrows and stubble.", "col": "bushy eyebrows"}, {"w": "stubble", "pos": "n", "vi": "râu lún phún mới mọc", "en": "short hairs on a man's face when he hasn't shaved for a few days", "ex": "He hasn't shaved for two days so he has stubble.", "col": "uncountable"}, {"w": "dark-skinned", "pos": "adj", "vi": "da ngăm đen", "en": "having dark skin", "ex": "He is dark-skinned, while his brother is pale-skinned.", "col": "OPP light-skinned, pale-skinned"}, {"w": "plump", "pos": "adj", "vi": "mũm mĩm, hơi tròn (lịch sự)", "en": "quite fat, in a nice way", "ex": "I wouldn't say she's fat, but she is quite plump.", "col": "compare fattish"}, {"w": "fattish", "pos": "adj", "vi": "hơi béo, hơi mập", "en": "quite fat (-ish means 'quite')", "ex": "He's quite plump, with a fattish face.", "col": "Spotlight -ish: roundish, tallish, youngish"}, {"w": "clean-shaven", "pos": "adj", "vi": "mày râu nhẵn nhụi", "en": "without a beard or moustache", "ex": "My father has always been clean-shaven.", "col": "shave (v)"}, {"w": "bald", "pos": "adj", "vi": "hói đầu", "en": "having little or no hair on the head", "ex": "My dad's completely bald now.", "col": "go bald = lose your hair"}, {"w": "receding", "pos": "adj", "vi": "đang bị hói dần (đường chân tóc lùi)", "en": "(of hair) moving further back from the forehead", "ex": "His hair is receding quite fast.", "col": "SYN going bald, losing his hair"}, {"w": "scar", "pos": "n", "vi": "vết sẹo", "en": "a mark left on the skin after a wound heals", "ex": "He got a scar on his leg when he fell off his bike.", "col": "have a scar on"}, {"w": "pregnant", "pos": "adj", "vi": "mang thai", "en": "having a baby developing inside the body", "ex": "This is my mother at 27 when she was pregnant.", "col": "SYN expecting a baby"}, {"w": "pretty", "pos": "adj", "vi": "xinh xắn", "en": "attractive and nice to look at (especially girls/young women)", "ex": "She had a pretty, roundish face.", "col": "usually for girls/women"}, {"w": "smooth", "pos": "adj", "vi": "mịn màng, nhẵn", "en": "with a completely flat surface", "ex": "My baby's skin is so smooth to touch.", "col": "OPP rough"}, {"w": "skin", "pos": "n", "vi": "làn da", "en": "the natural outer layer covering your body", "ex": "She has beautiful smooth skin.", "col": "rough/smooth skin"}, {"w": "tanned", "pos": "adj", "vi": "rám nắng, da nâu khỏe", "en": "having brown skin after spending time in the sun", "ex": "Olga was very tanned after her holiday in Portugal.", "col": "get a tan (n)"}, {"w": "slim", "pos": "adj", "vi": "thon thả, mảnh mai (khen)", "en": "thin in an attractive way", "ex": "She's still slim with a good figure.", "col": "SYN slender"}, {"w": "figure", "pos": "n", "vi": "vóc dáng (thường dùng cho nữ)", "en": "the shape of a woman's body", "ex": "She goes to the gym every day and has a great figure.", "col": "a good/slim figure"}, {"w": "appearance", "pos": "n", "vi": "ngoại hình, diện mạo", "en": "the way sb looks", "ex": "His appearance hasn't changed much in 20 years.", "col": "change one's appearance"}, {"w": "wrinkles", "pos": "n", "vi": "nếp nhăn", "en": "small lines in the skin caused by getting older", "ex": "Look at these wrinkles around my eyes!", "col": "wrinkled (adj)"}, {"w": "go grey", "pos": "phr", "vi": "bạc tóc", "en": "become grey-haired or white-haired", "ex": "Her hair has gone grey recently.", "col": "go grey / go white"}, {"w": "neat", "pos": "adj", "vi": "gọn gàng, chỉn chu", "en": "tidy and carefully arranged", "ex": "Her hair is much shorter and neater now.", "col": "neat and tidy"}, {"w": "contact lenses", "pos": "n", "vi": "kính áp tròng", "en": "small round pieces of plastic worn in the eyes to see better", "ex": "She wears contact lenses instead of glasses.", "col": "wear contact lenses"}, {"w": "tell", "pos": "v", "vi": "nhận ra, đoán ra", "en": "know or guess sth", "ex": "You can't tell that she's nearly 60.", "col": "you can tell (that)..."}]}, "intermediate-6": {"book": "intermediate", "unit": 6, "module": "People", "title": "I can talk about character", "items": [{"w": "see sb as", "pos": "phr", "vi": "xem ai như là, nhìn nhận ai là", "en": "imagine or think of sb in a particular way", "ex": "I see myself as honest, hard-working, and tolerant.", "col": "see yourself as sth"}, {"w": "ambitious", "pos": "adj", "vi": "có tham vọng, cầu tiến", "en": "having a strong desire to do well or be successful", "ex": "Dan is ambitious and wants to run his own company.", "col": "OPP unambitious; ambition (n)"}, {"w": "self-confident", "pos": "adj", "vi": "tự tin", "en": "feeling sure about your own ability", "ex": "Since getting a new job, she's become more self-confident.", "col": "OPP insecure"}, {"w": "generous", "pos": "adj", "vi": "hào phóng, rộng lượng", "en": "happy to give more money and help than is usual", "ex": "It was very generous of him to pay for everyone.", "col": "OPP mean; generosity (n)"}, {"w": "impatient", "pos": "adj", "vi": "thiếu kiên nhẫn, nóng vội", "en": "not able to stay calm and wait for sth/sb", "ex": "I get very impatient when I have to queue.", "col": "OPP patient; patience (n)"}, {"w": "arrogant", "pos": "adj", "vi": "kiêu ngạo, tự phụ", "en": "thinking you are better than other people", "ex": "Others think he's arrogant because he boasts a lot.", "col": "OPP modest; arrogance (n)"}, {"w": "aggressive", "pos": "adj", "vi": "hung hăng, hiếu chiến", "en": "likely to fight or argue", "ex": "If you disagree with Matthew, he can get a bit aggressive.", "col": "aggression (n)"}, {"w": "cheerful", "pos": "adj", "vi": "vui vẻ, tươi tỉnh", "en": "feeling happy and showing it", "ex": "He's always very cheerful in the morning.", "col": "cheerfully (adv)"}, {"w": "easy-going", "pos": "adj", "vi": "dễ tính, thoải mái", "en": "relaxed and not worried by what other people do", "ex": "Keiko is a good person to share a flat with: she's very easy-going.", "col": "laid-back"}, {"w": "energy", "pos": "n", "vi": "năng lượng, sức sống", "en": "the ability to be very active without getting tired", "ex": "Andrea has so much energy; she's always doing something.", "col": "energetic (adj)"}, {"w": "responsible", "pos": "adj", "vi": "có trách nhiệm, chín chắn", "en": "able to act sensibly and intelligently", "ex": "I don't think young Andy is responsible enough to drive.", "col": "OPP irresponsible"}, {"w": "honest", "pos": "adj", "vi": "trung thực, thật thà", "en": "always telling the truth", "ex": "To be honest, I'm quite lazy on weekends.", "col": "OPP dishonest; honesty (n)"}, {"w": "hard-working", "pos": "adj", "vi": "chăm chỉ, siêng năng", "en": "able to work with effort and for a long time", "ex": "My sisters have always been very hard-working.", "col": "OPP lazy"}, {"w": "tolerant", "pos": "adj", "vi": "khoan dung, biết chấp nhận ý kiến khác", "en": "able to accept ideas you don't agree with", "ex": "My boss is very tolerant of different viewpoints.", "col": "OPP intolerant; tolerance (n)"}, {"w": "dull", "pos": "adj", "vi": "nhàm chán, tẻ nhạt", "en": "boring", "ex": "Other people probably think I'm a bit dull.", "col": "SYN boring"}, {"w": "sense of humour", "pos": "phr", "vi": "khiếu hài hước", "en": "the ability to laugh at things and see when sth is funny", "ex": "I like Zoltan; he's got a great sense of humour.", "col": "have a great/no sense of humour"}, {"w": "modest", "pos": "adj", "vi": "khiêm tốn", "en": "not talking too much about your own abilities", "ex": "He's a fantastic musician, but very modest about it.", "col": "OPP arrogant"}, {"w": "crazy", "pos": "adj", "vi": "điên rồ, nghịch ngợm (thân mật)", "en": "not sensible or practical; out of control (not always negative)", "ex": "My brother's a bit crazy, but he's great fun.", "col": "Spotlight: crazy/mad vs stupid (always negative)"}]}, "intermediate-7": {"book": "intermediate", "unit": 7, "module": "People", "title": "I can describe my feelings", "items": [{"w": "thrilled", "pos": "adj", "vi": "vô cùng phấn khích, vui sướng", "en": "very happy and excited", "ex": "He was thrilled to win and kissed the cup.", "col": "SYN delighted; absolutely thrilled"}, {"w": "furious", "pos": "adj", "vi": "tức điên, giận dữ tột độ", "en": "very angry", "ex": "I lost his keys: he was absolutely furious.", "col": "Spotlight: absolutely furious (NOT very)"}, {"w": "astonished", "pos": "adj", "vi": "kinh ngạc, sửng sốt", "en": "very surprised", "ex": "I was astonished to hear he was married.", "col": "SYN amazed; absolutely astonished"}, {"w": "heartbroken", "pos": "adj", "vi": "đau lòng, tan nát cõi lòng", "en": "very sad and emotionally upset", "ex": "She was heartbroken when her father died.", "col": "absolutely heartbroken"}, {"w": "terrified", "pos": "adj", "vi": "khiếp sợ, kinh hoàng", "en": "very frightened", "ex": "I was terrified when the plane took off.", "col": "SYN scared stiff (inf); absolutely terrified"}, {"w": "miserable", "pos": "adj", "vi": "khổ sở, buồn bã chán nản", "en": "unhappy and depressed", "ex": "You look very miserable. What's wrong?", "col": "SYN fed up (inf); very miserable"}, {"w": "proud", "pos": "adj", "vi": "tự hào", "en": "pleased about sth you or other people have done", "ex": "I felt very proud when my book was published.", "col": "very proud (NOT absolutely proud)"}, {"w": "jealous", "pos": "adj", "vi": "ghen tuông; ghen tị", "en": "1 afraid of losing sb's love; 2 wanting sth sb else has", "ex": "I've always been jealous of Tom; everyone likes him.", "col": "SYN envious; jealous of sb/sth"}, {"w": "anxious", "pos": "adj", "vi": "lo âu, bồn chồn", "en": "worried and afraid", "ex": "He was anxious before he went into hospital.", "col": "very anxious"}, {"w": "upset", "pos": "adj", "vi": "buồn bã, bực bội", "en": "sad and angry because of sth that has happened", "ex": "Sally was very upset because no one spoke to her.", "col": "upset sb (v)"}, {"w": "emotional", "pos": "adj", "vi": "giàu cảm xúc, dễ xúc động", "en": "having strong feelings, and often showing them", "ex": "I'm an emotional person and I like to show my feelings.", "col": "emotion (n)"}, {"w": "show your feelings", "pos": "phr", "vi": "bộc lộ cảm xúc", "en": "express your feelings openly", "ex": "Sarah tends to hide her feelings rather than show them.", "col": "OPP hide your feelings"}, {"w": "sensitive", "pos": "adj", "vi": "1 tinh tế, thấu cảm; 2 nhạy cảm, dễ tổn thương", "en": "1 able to understand others' feelings; 2 easily upset", "ex": "Be careful what you say to Susan because she's very sensitive.", "col": "OPP insensitive; sensitive about sth"}, {"w": "be in a bad mood", "pos": "phr", "vi": "đang bực bội, tâm trạng xấu", "en": "feel angry or unhappy at a particular time", "ex": "Keep away from Elton – he's in a bad mood today.", "col": "OPP be in a good mood"}, {"w": "hurt sb's feelings", "pos": "phr", "vi": "làm tổn thương tình cảm của ai", "en": "say sth that makes sb unhappy", "ex": "When I'm in a bad mood, I sometimes hurt people's feelings.", "col": "NOT upset sb's feelings"}, {"w": "moody", "pos": "adj", "vi": "tính khí thất thường", "en": "often changing and becoming angry or unhappy for no obvious reason", "ex": "You never know what Karen will be like because she's so moody.", "col": "a moody person"}, {"w": "sympathetic", "pos": "adj", "vi": "thông cảm, đồng cảm", "en": "kind and showing you understand sb's problems", "ex": "You can talk to Gary easily; he's very sympathetic.", "col": "NOTE: does NOT mean friendly/nice"}, {"w": "supportive", "pos": "adj", "vi": "ủng hộ, luôn giúp đỡ", "en": "giving help to sb who has a problem", "ex": "My children cooked all my meals when I was ill; they were very supportive.", "col": "support (v, n)"}]}, "intermediate-8": {"book": "intermediate", "unit": 8, "module": "People", "title": "I can talk about relationships", "items": [{"w": "friendship", "pos": "n", "vi": "tình bạn", "en": "the relationship between people who are friends", "ex": "Our friendship has always been very important to us.", "col": "a close friendship"}, {"w": "make friends", "pos": "phr", "vi": "kết bạn", "en": "form friendly relationships", "ex": "I find it difficult to make friends in a new city.", "col": "make friends with sb"}, {"w": "get on well with", "pos": "phr", "vi": "hòa hợp, ăn ý với ai", "en": "have a good relationship with sb", "ex": "Do you get on well with your classmates?", "col": "OPP not get on with sb"}, {"w": "rely on", "pos": "phr", "vi": "tin cậy, dựa vào ai", "en": "feel sure that sb will do what they say they will do", "ex": "I can always rely on my sisters when I need help.", "col": "SYN depend on sb; reliable (adj)"}, {"w": "trust", "pos": "v", "vi": "tin tưởng", "en": "believe sb is good and won't hurt you", "ex": "You have to trust your friends.", "col": "trust sb (v, n)"}, {"w": "loyal", "pos": "adj", "vi": "trung thành, thủy chung", "en": "being a friend to sb, even in difficult times", "ex": "He was very loyal to my father.", "col": "OPP disloyal; loyal to sb"}, {"w": "sociable", "pos": "adj", "vi": "hòa đồng, thích giao tiếp", "en": "liking the company of other people", "ex": "She's very sociable and gets on well with everyone.", "col": "OPP antisocial"}, {"w": "keep in touch", "pos": "phr", "vi": "giữ liên lạc", "en": "stay in contact by speaking or writing to each other", "ex": "Simon is an old friend; we've always kept in touch.", "col": "keep in touch with sb"}, {"w": "close friend", "pos": "n", "vi": "bạn thân", "en": "someone you know and like very much", "ex": "An old friend is known a long time; a close friend is very dear.", "col": "Spotlight: old friend vs close friend, friendly with"}, {"w": "get to know", "pos": "phr", "vi": "làm quen, tìm hiểu ai", "en": "meet sb a number of times and become friends", "ex": "Milo and I got to know one another at university.", "col": "get to know sb"}, {"w": "one another", "pos": "pron", "vi": "lẫn nhau", "en": "each other", "ex": "They got to know one another during the summer.", "col": "SYN each other"}, {"w": "get together", "pos": "phr", "vi": "tụ tập, gặp gỡ", "en": "(of two or more people) meet for a social reason", "ex": "Shall we get together for a meal next week?", "col": "get together (v)"}, {"w": "go wrong", "pos": "phr", "vi": "trục trặc, đổ vỡ", "en": "used when a problem happens in a situation or relationship", "ex": "They were very happy, then things soon went wrong.", "col": "something went wrong"}, {"w": "realize", "pos": "v", "vi": "nhận ra", "en": "begin to understand sth that you didn't know before", "ex": "He realized he was still in love with her.", "col": "realize (that)..."}, {"w": "have nothing in common", "pos": "phr", "vi": "không có điểm chung nào", "en": "have no interests that are the same", "ex": "John doesn't get on with Dan; they have nothing in common.", "col": "OPP have a lot in common"}, {"w": "regret", "pos": "v", "vi": "hối tiếc", "en": "feel sorry about sth you did or didn't do", "ex": "Pete regrets the fact that he split up with Amy.", "col": "regret sth / doing sth"}, {"w": "split up with", "pos": "phr", "vi": "chia tay với ai", "en": "stop being in a romantic relationship with sb", "ex": "Karli split up with him last week.", "col": "break up with sb"}, {"w": "go out with", "pos": "phr", "vi": "hẹn hò với ai", "en": "have sb as a boyfriend or girlfriend", "ex": "She went out with Len at university.", "col": "go out with sb"}, {"w": "in a serious relationship", "pos": "phr", "vi": "đang trong mối quan hệ nghiêm túc", "en": "having a long-term boyfriend or girlfriend", "ex": "Amy is in a serious relationship with Keith.", "col": "be in a relationship"}, {"w": "have a row", "pos": "phr", "vi": "cãi nhau to", "en": "have an angry discussion", "ex": "Soon there's a big row and Amy falls out with Pete.", "col": "Spotlight: have a row / an argument; argue (v)"}, {"w": "fall out with", "pos": "phr", "vi": "cãi nhau rồi nghỉ chơi với ai", "en": "argue with sb and stop being friendly with them", "ex": "We fell out over something stupid.", "col": "fall out with sb"}]}, "intermediate-9": {"book": "intermediate", "unit": 9, "module": "People", "title": "I can talk about families", "items": [{"w": "only child", "pos": "n", "vi": "con một", "en": "a child with no brothers or sisters", "ex": "Marilyn Monroe was an only child.", "col": "be an only child"}, {"w": "single parent", "pos": "n", "vi": "cha/mẹ đơn thân", "en": "a mother or father who looks after their children alone", "ex": "She came from a single-parent family.", "col": "single-parent family"}, {"w": "foster parent", "pos": "n", "vi": "cha/mẹ nuôi tạm thời (nhận chăm sóc)", "en": "sb who looks after another person's child in their home for a time", "ex": "She lived with foster parents until she was seven.", "col": "compare adopt"}, {"w": "adopt a child", "pos": "phr", "vi": "nhận con nuôi hợp pháp", "en": "take sb's child into your family and legally make them your child", "ex": "She was adopted by her mother's best friend.", "col": "adoption (n), adopted child"}, {"w": "get divorced", "pos": "phr", "vi": "ly hôn", "en": "legally end your marriage", "ex": "She got divorced three times.", "col": "SYN get a divorce"}, {"w": "support", "pos": "v", "vi": "nuôi sống, chu cấp", "en": "help someone live by giving them money, food, or a home", "ex": "His mother studied nursing to find a way to support Bill.", "col": "support a family"}, {"w": "bring up", "pos": "phr", "vi": "nuôi dưỡng, dạy dỗ", "en": "look after a child and teach them how to live", "ex": "Bill was brought up by his grandparents.", "col": "bring sb up"}, {"w": "stepfather", "pos": "n", "vi": "cha dượng", "en": "a man who has married your mother but is not your father", "ex": "Roger became Bill's stepfather when Bill was four.", "col": "stepmother, stepson, stepdaughter, stepbrother, stepsister"}, {"w": "half-brother", "pos": "n", "vi": "anh/em trai cùng cha khác mẹ hoặc cùng mẹ khác cha", "en": "a brother who has either the same mother or the same father as you", "ex": "Roger is Bill Clinton's half-brother.", "col": "half-sister"}, {"w": "be related to", "pos": "phr", "vi": "có quan hệ họ hàng với", "en": "be in the same family as sb", "ex": "I'm related to a member of the royal family.", "col": "relative (n), SYN relation"}, {"w": "member", "pos": "n", "vi": "thành viên", "en": "a person who is in a group such as a family or club", "ex": "He's married to a member of the royal family.", "col": "family member"}, {"w": "royal", "pos": "adj", "vi": "thuộc hoàng gia", "en": "relating to a king or queen", "ex": "Do you have a royal family in your country?", "col": "king, queen, royal family"}, {"w": "ancestor", "pos": "n", "vi": "tổ tiên", "en": "a person in your family who lived a long time ago", "ex": "We have ancestors who were Russian immigrants.", "col": "our ancestors"}, {"w": "immigrant", "pos": "n", "vi": "người nhập cư", "en": "a person who comes to a foreign country to live there", "ex": "John Lennon's ancestors were Irish immigrants.", "col": "immigration (n)"}, {"w": "emigrate", "pos": "v", "vi": "di cư (rời nước mình sang nước khác)", "en": "leave your country in order to live in another", "ex": "They emigrated from Russia to Britain in the 19th century.", "col": "emigrate from... to..."}, {"w": "previous", "pos": "adj", "vi": "trước đó", "en": "happening before the one you are talking about", "ex": "Previous generations of my family lived in Malta.", "col": "previous marriage/generation"}, {"w": "generation", "pos": "n", "vi": "thế hệ", "en": "all the people in a family born at about the same time", "ex": "Where did previous generations of your family live?", "col": "younger/older generation"}, {"w": "originally", "pos": "adv", "vi": "vốn dĩ, ban đầu, gốc là", "en": "in the beginning, before other things happened", "ex": "Some of my relatives were originally from China.", "col": "originally from..."}, {"w": "look like", "pos": "phr", "vi": "trông giống ai (ngoại hình)", "en": "have the same appearance as sb", "ex": "I look like my grandmother.", "col": "look like sb"}, {"w": "take after", "pos": "phr", "vi": "giống ai (tính cách/đặc điểm từ người lớn tuổi hơn)", "en": "be like an older member of your family", "ex": "I take after my father – we're both very lazy!", "col": "take after sb"}]}, "intermediate-10": {"book": "intermediate", "unit": 10, "module": "People", "title": "I can talk about weddings and funerals", "items": [{"w": "choose", "pos": "v", "vi": "chọn lựa", "en": "decide which thing you want (PT chose, PP chosen)", "ex": "They chose to have a religious ceremony.", "col": "choice (n)"}, {"w": "ceremony", "pos": "n", "vi": "nghi lễ, buổi lễ", "en": "a formal public event", "ex": "The wedding ceremony took place in a church.", "col": "religious/civil ceremony"}, {"w": "religious", "pos": "adj", "vi": "thuộc tôn giáo", "en": "taking place in a church, mosque, temple, etc.", "ex": "They chose a religious wedding rather than a civil one.", "col": "religion (n)"}, {"w": "civil", "pos": "adj", "vi": "dân sự (không thuộc tôn giáo)", "en": "non-religious", "ex": "You can have a religious ceremony or a civil ceremony.", "col": "civil ceremony"}, {"w": "bride", "pos": "n", "vi": "cô dâu", "en": "a woman on her wedding day", "ex": "She was a beautiful bride.", "col": "bride and groom -> husband and wife"}, {"w": "groom", "pos": "n", "vi": "chú rể", "en": "a man on his wedding day", "ex": "The groom is helped by a best man.", "col": "bride and groom"}, {"w": "best man", "pos": "n", "vi": "phù rể chính", "en": "the male friend/relative who helps the groom at a wedding", "ex": "The best man brings the rings and makes a speech.", "col": "the best man"}, {"w": "bridesmaid", "pos": "n", "vi": "phù dâu", "en": "a girl or woman who helps the bride at a wedding", "ex": "The bride may have one or more bridesmaids.", "col": "bridesmaids"}, {"w": "wedding", "pos": "n", "vi": "đám cưới (buổi lễ)", "en": "the ceremony when a man and woman get married", "ex": "We went to my sister's wedding on Saturday.", "col": "Spotlight: wedding (ceremony) vs marriage (relationship)"}, {"w": "wedding reception", "pos": "n", "vi": "tiệc cưới", "en": "a meal and/or party after a wedding", "ex": "Afterwards, there is a reception for the couple and guests.", "col": "wedding guests, rings"}, {"w": "traditional", "pos": "adj", "vi": "truyền thống", "en": "sth that people have done for a long time", "ex": "It's traditional for the best man to make a speech.", "col": "tradition (n)"}, {"w": "make a speech", "pos": "phr", "vi": "phát biểu", "en": "give a formal talk to a lot of people at a special event", "ex": "The groom and best man usually make speeches.", "col": "give/make a speech"}, {"w": "drink a toast to", "pos": "phr", "vi": "nâng ly chúc mừng ai", "en": "raise a glass of wine, etc. to wish sb success or happiness", "ex": "Everyone drinks a toast to the happy couple.", "col": "drink a toast to sb"}, {"w": "wish", "pos": "v", "vi": "chúc", "en": "say that you hope good things will happen to sb", "ex": "Everyone wished them a long and happy marriage.", "col": "wish sb sth"}, {"w": "honeymoon", "pos": "n", "vi": "tuần trăng mật", "en": "a holiday for a couple who have just got married", "ex": "After the reception, they usually go on their honeymoon.", "col": "go on your honeymoon"}, {"w": "celebrate", "pos": "v", "vi": "ăn mừng, kỷ niệm", "en": "have a special meal, party, etc. to show you are happy about sth", "ex": "The family is getting together to celebrate their anniversary.", "col": "celebration (n)"}, {"w": "anniversary", "pos": "n", "vi": "ngày kỷ niệm hằng năm", "en": "the date on which sth happened in the past", "ex": "Next week it will be their first wedding anniversary.", "col": "wedding anniversary"}, {"w": "die", "pos": "v", "vi": "qua đời, mất", "en": "stop living (die of an illness)", "ex": "He died of old age in 1960.", "col": "death (n), dead (adj)"}, {"w": "widow", "pos": "n", "vi": "góa phụ", "en": "a woman whose husband has died", "ex": "Mark's widow never remarried.", "col": "compare widower"}, {"w": "widower", "pos": "n", "vi": "người đàn ông góa vợ", "en": "a man whose wife has died", "ex": "He's been a widower for ten years.", "col": "compare widow"}, {"w": "funeral", "pos": "n", "vi": "đám tang, tang lễ", "en": "a ceremony after sb dies", "ex": "The funeral was held at our local church.", "col": "attend a funeral"}, {"w": "mourner", "pos": "n", "vi": "người đi đưa tang", "en": "a person who attends a funeral", "ex": "There were a lot of mourners at the funeral.", "col": "in mourning (đang để tang)"}, {"w": "coffin", "pos": "n", "vi": "quan tài", "en": "the box in which a dead body is buried or cremated", "ex": "Flowers were placed on top of the coffin.", "col": "grave, gravestone"}, {"w": "bury", "pos": "v", "vi": "chôn cất, an táng", "en": "put a dead body in the ground", "ex": "He was buried in the cemetery next to his wife.", "col": "burial (n)"}, {"w": "cremate", "pos": "v", "vi": "hỏa táng", "en": "burn the body of a dead person as part of a funeral", "ex": "My grandmother wasn't buried; she was cremated.", "col": "cremation (n)"}, {"w": "cemetery", "pos": "n", "vi": "nghĩa trang", "en": "a place where dead people are buried", "ex": "He's buried in that cemetery near the park.", "col": "grave, gravestone"}, {"w": "will", "pos": "n", "vi": "di chúc", "en": "a document that says who will have your money or things when you die", "ex": "He left his sister €10,000 in his will.", "col": "leave sth in one's will"}, {"w": "inherit", "pos": "v", "vi": "thừa kế", "en": "receive money or things from sb when they die", "ex": "I inherited €1,000 from my uncle.", "col": "inheritance (n)"}]}};
+
+// --- IndexedDB Layer (Supports 240 units / 6,000+ words cleanly) ---
+const DB_NAME = 'OWSStudioDB';
+const DB_VER = 1;
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { resolve(null); return; }
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+    };
+    req.onsuccess = () => { db = req.result; resolve(db); };
+    req.onerror = () => resolve(null);
+  });
+}
+function dbGet(key) {
+  return new Promise((resolve) => {
+    if (!db) {
+      try { resolve(JSON.parse(localStorage.getItem('ows_' + key) || 'null')); } catch { resolve(null); }
+      return;
+    }
+    const tx = db.transaction('kv', 'readonly');
+    const req = tx.objectStore('kv').get(key);
+    req.onsuccess = () => resolve(req.result ?? null);
+    req.onerror = () => resolve(null);
+  });
+}
+function dbSet(key, val) {
+  return new Promise((resolve) => {
+    if (!db) {
+      try { localStorage.setItem('ows_' + key, JSON.stringify(val)); } catch {}
+      resolve(); return;
+    }
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(val, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => resolve();
+  });
+}
+
+// --- App State ---
+let UNITS = {};
+let STATE = {
+  srs: {},       // id -> { rep, interval, ease, due, lapses }
+  notes: {},     // id -> string
+  mistakes: {},  // id -> count
+  streak: 0,
+  lastStudyDate: null,
+  prefs: { font: 'sans', size: 'md', dark: false, voice: 'en-GB' },
+  firebase: { url: '', key: '' }
+};
+
+let currentBook = 'intermediate';
+let srsQueue = [];
+let srsIndex = 0;
+let srsFlipped = false;
+
+let quizList = [];
+let quizIdx = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => el.style.display = 'none', 2800);
+}
+
+function cardId(unitKey, idx) { return unitKey + '#' + idx; }
+
+function getAllCards(unitFilterKey = null) {
+  const list = [];
+  const keys = unitFilterKey ? [unitFilterKey] : Object.keys(UNITS);
+  for (const uk of keys) {
+    const u = UNITS[uk];
+    if (!u || !Array.isArray(u.items)) continue;
+    u.items.forEach((it, idx) => {
+      list.push({ ...it, id: cardId(uk, idx), unitKey: uk, book: u.book, unit: u.unit, unitTitle: u.title });
+    });
+  }
+  return list;
+}
+
+async function init() {
+  await openDB();
+  const savedUnits = await dbGet('units');
+  UNITS = Object.assign({}, DEFAULT_UNITS, savedUnits || {});
+  // Ensure default units exist if missing
+  for (const k of Object.keys(DEFAULT_UNITS)) {
+    if (!UNITS[k]) UNITS[k] = DEFAULT_UNITS[k];
+  }
+  const savedState = await dbGet('state');
+  if (savedState) {
+    STATE = Object.assign(STATE, savedState);
+    STATE.prefs = Object.assign({ font: 'sans', size: 'md', dark: false, voice: 'en-GB' }, savedState.prefs || {});
+    STATE.firebase = Object.assign({ url: '', key: '' }, savedState.firebase || {});
+  }
+  document.getElementById('pref-font').value = STATE.prefs.font;
+  document.getElementById('pref-size').value = STATE.prefs.size;
+  document.getElementById('voice-select').value = STATE.prefs.voice;
+  document.getElementById('fb-url').value = STATE.firebase.url || '';
+  document.getElementById('fb-key').value = STATE.firebase.key || '';
+  applyPrefs(false);
+  refreshAllUI();
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+async function persistState() { await dbSet('state', STATE); }
+async function persistUnits() { await dbSet('units', UNITS); }
+
+function markStudyToday() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (STATE.lastStudyDate === today) return;
+  if (STATE.lastStudyDate) {
+    const prev = new Date(STATE.lastStudyDate);
+    const diff = Math.round((new Date(today) - prev) / 86400000);
+    STATE.streak = (diff === 1) ? (STATE.streak + 1) : 1;
+  } else {
+    STATE.streak = 1;
+  }
+  STATE.lastStudyDate = today;
+}
+
+function updateHeaderStats() {
+  const all = getAllCards();
+  const now = Date.now();
+  let dueCnt = 0, errCnt = 0;
+  for (const c of all) {
+    const s = STATE.srs[c.id];
+    if (s && s.due <= now) dueCnt++;
+    if (STATE.mistakes[c.id] > 0) errCnt++;
+  }
+  const loadedUnits = Object.keys(UNITS).length;
+  document.getElementById('hdr-streak').textContent = `🔥 ${STATE.streak} ngày`;
+  document.getElementById('hdr-due').textContent = `⏰ ${dueCnt} cần ôn`;
+  document.getElementById('hdr-loaded').textContent = `${loadedUnits}/240 Unit`;
+  document.getElementById('btn-due-cnt').textContent = dueCnt;
+  document.getElementById('btn-err-cnt').textContent = errCnt;
+  document.getElementById('summary-line').textContent =
+    `Đã nạp ${loadedUnits}/240 Unit (${all.length} từ/cụm từ). Bạn có thể nạp thêm các gói Unit JSON bất cứ lúc nào trong tab Dữ liệu.`;
+
+  ['basic', 'intermediate', 'advanced'].forEach(b => {
+    const cnt = Object.keys(UNITS).filter(k => k.startsWith(b + '-')).length;
+    document.getElementById('cnt-' + b).textContent = `${cnt}/80 Unit`;
+  });
+}
+
+function refreshAllUI() {
+  updateHeaderStats();
+  renderUnits();
+  populateQuizSources();
+  renderDict();
+}
+
+function switchTab(name) {
+  ['units', 'srs', 'quiz', 'dict', 'data'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+    document.getElementById('nav-' + t).classList.toggle('active', t === name);
+  });
+  if (name === 'dict') renderDict();
+  if (name === 'quiz') populateQuizSources();
+  window.scrollTo(0, 0);
+}
+
+function selectBook(b) {
+  currentBook = b;
+  ['basic', 'intermediate', 'advanced'].forEach(x => {
+    document.getElementById('btab-' + x).classList.toggle('active', x === b);
+  });
+  renderUnits();
+}
+
+function renderUnits() {
+  const book = CATALOG[currentBook];
+  const q = (document.getElementById('unit-filter').value || '').trim().toLowerCase();
+  const onlyReady = document.getElementById('only-ready').checked;
+  const cont = document.getElementById('modules-container');
+  let html = '';
+
+  book.modules.forEach((mod, mi) => {
+    const rows = [];
+    let readyInMod = 0;
+    mod.units.forEach(([num, title]) => {
+      const uk = `${currentBook}-${num}`;
+      const uData = UNITS[uk];
+      const isReady = !!(uData && uData.items && uData.items.length);
+      if (isReady) readyInMod++;
+      if (onlyReady && !isReady) return;
+      if (q && !(`unit ${num} ${title} ${mod.name}`).toLowerCase().includes(q)) return;
+
+      const count = isReady ? uData.items.length : 0;
+      let learned = 0;
+      if (isReady) {
+        uData.items.forEach((_, i) => { if (STATE.srs[cardId(uk, i)]) learned++; });
+      }
+      rows.push(`
+        <div class="unit-row ${isReady ? 'ready' : 'pending'}">
+          <div class="unit-info">
+            <div class="unit-title">Unit ${num}: ${escapeHtml(title)}</div>
+            <div class="muted" style="margin-top:3px;">
+              ${isReady
+                ? `<span class="badge badge-ready">✓ Đã nạp (${count} từ)</span> &nbsp;Đã học: ${learned}/${count}`
+                : `<span class="badge badge-pending">Chưa nạp gói JSON</span>`}
+            </div>
+          </div>
+          ${isReady ? `
+            <div class="row">
+              <button class="btn btn-primary btn-sm" onclick="startUnitSRS('${uk}')">🃏 Học thẻ</button>
+              <button class="btn btn-soft btn-sm" onclick="quickQuizUnit('${uk}')">🎯 Luyện</button>
+            </div>
+          ` : ''}
+        </div>
+      `);
+    });
+    if (rows.length) {
+      html += `
+        <div class="module-box">
+          <div class="module-head" onclick="this.nextElementSibling.classList.toggle('hidden')">
+            <span>📂 Module ${mi + 1}: ${escapeHtml(mod.name)}</span>
+            <span class="muted">${readyInMod}/${mod.units.length} Unit</span>
+          </div>
+          <div class="unit-list">${rows.join('')}</div>
+        </div>
+      `;
+    }
+  });
+
+  cont.innerHTML = html || `<div class="card muted" style="text-align:center;">Chưa có Unit nào khớp bộ lọc. Hãy bỏ tích "Chỉ hiện Unit đã nạp" hoặc nạp thêm gói JSON trong tab Dữ liệu.</div>`;
+}
+
+// --- Speech Synthesis (iOS Safari Friendly) ---
+function speakText(text, rate = 1.0) {
+  if (!('speechSynthesis' in window)) { toast('Trình duyệt không hỗ trợ đọc giọng.'); return; }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const lang = document.getElementById('voice-select').value || 'en-GB';
+    u.lang = lang;
+    u.rate = rate;
+    const voices = window.speechSynthesis.getVoices();
+    const match = voices.find(v => v.lang === lang) || voices.find(v => v.lang.startsWith(lang.slice(0,2)));
+    if (match) u.voice = match;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+function speakCurrent(rate = 1.0) {
+  if (!srsQueue[srsIndex]) return;
+  speakText(srsQueue[srsIndex].w, rate);
+}
+function speakExample() {
+  if (!srsQueue[srsIndex]) return;
+  speakText(srsQueue[srsIndex].ex, 0.95);
+}
+
+// --- Flashcard SRS (SM-2) ---
+function startUnitSRS(uk) {
+  const cards = getAllCards(uk);
+  if (!cards.length) return;
+  srsQueue = cards;
+  srsIndex = 0;
+  document.getElementById('srs-deck-title').textContent = `${CATALOG[UNITS[uk].book].short} — Unit ${UNITS[uk].unit}: ${UNITS[uk].title}`;
+  switchTab('srs');
+  renderSRSCard();
+}
+
+function startDueReview() {
+  const now = Date.now();
+  const due = getAllCards().filter(c => STATE.srs[c.id] && STATE.srs[c.id].due <= now);
+  if (!due.length) { toast('Hiện chưa có từ nào đến hạn ôn!'); return; }
+  srsQueue = due;
+  srsIndex = 0;
+  document.getElementById('srs-deck-title').textContent = `⏰ Ôn tập đến hạn (${due.length} từ)`;
+  switchTab('srs');
+  renderSRSCard();
+}
+
+function startMistakeReview() {
+  const errs = getAllCards().filter(c => (STATE.mistakes[c.id] || 0) > 0);
+  if (!errs.length) { toast('Tuyệt vời! Bạn chưa có từ hay sai nào.'); return; }
+  srsQueue = errs;
+  srsIndex = 0;
+  document.getElementById('srs-deck-title').textContent = `⚠️ Ôn tập từ hay sai (${errs.length} từ)`;
+  switchTab('srs');
+  renderSRSCard();
+}
+
+function renderSRSCard() {
+  const emptyEl = document.getElementById('srs-empty');
+  const cardArea = document.getElementById('srs-card-area');
+  if (!srsQueue.length || srsIndex >= srsQueue.length) {
+    emptyEl.classList.remove('hidden');
+    cardArea.classList.add('hidden');
+    document.getElementById('srs-bar').style.width = '100%';
+    document.getElementById('srs-counter').textContent = `${srsQueue.length} / ${srsQueue.length}`;
+    return;
+  }
+  emptyEl.classList.add('hidden');
+  cardArea.classList.remove('hidden');
+  const c = srsQueue[srsIndex];
+  srsFlipped = false;
+
+  document.getElementById('srs-counter').textContent = `Thẻ ${srsIndex + 1} / ${srsQueue.length}`;
+  document.getElementById('srs-bar').style.width = `${Math.round((srsIndex / srsQueue.length) * 100)}%`;
+  document.getElementById('fc-pos').textContent = c.pos || 'WORD';
+  document.getElementById('fc-unit-tag').textContent = `${CATALOG[c.book].short} U${c.unit}`;
+  document.getElementById('fc-word').textContent = c.w;
+  document.getElementById('fc-vi').textContent = c.vi;
+  document.getElementById('fc-en').textContent = c.en;
+  document.getElementById('fc-ex').textContent = c.ex;
+
+  const colEl = document.getElementById('fc-col');
+  if (c.col) { colEl.textContent = '💡 Collocation / Lưu ý: ' + c.col; colEl.classList.remove('hidden'); }
+  else colEl.classList.add('hidden');
+
+  document.getElementById('fc-note').value = STATE.notes[c.id] || '';
+  document.getElementById('fc-back').classList.add('hidden');
+  document.getElementById('fc-hint').classList.remove('hidden');
+  document.getElementById('btn-flip').classList.remove('hidden');
+  document.getElementById('rate-area').classList.add('hidden');
+
+  const s = STATE.srs[c.id] || { rep: 0, interval: 0, ease: 2.5 };
+  document.getElementById('lbl-int-2').textContent = `${Math.max(1, Math.round((s.interval || 1) * 1.2))} ngày`;
+  document.getElementById('lbl-int-3').textContent = `${s.rep === 0 ? 1 : s.rep === 1 ? 3 : Math.round(s.interval * s.ease)} ngày`;
+  document.getElementById('lbl-int-4').textContent = `${s.rep === 0 ? 4 : Math.round((s.interval || 2) * s.ease * 1.3)} ngày`;
+}
+
+function flipCard() {
+  if (srsFlipped || !srsQueue[srsIndex]) return;
+  srsFlipped = true;
+  document.getElementById('fc-back').classList.remove('hidden');
+  document.getElementById('fc-hint').classList.add('hidden');
+  document.getElementById('btn-flip').classList.add('hidden');
+  document.getElementById('rate-area').classList.remove('hidden');
+}
+
+async function rateCard(q) {
+  const c = srsQueue[srsIndex];
+  if (!c) return;
+  markStudyToday();
+  let s = STATE.srs[c.id] || { rep: 0, interval: 0, ease: 2.5, due: 0, lapses: 0 };
+  if (q === 1) {
+    s.rep = 0; s.interval = 0; s.lapses = (s.lapses || 0) + 1;
+    s.due = Date.now() + 60 * 1000;
+    STATE.mistakes[c.id] = (STATE.mistakes[c.id] || 0) + 1;
+    srsQueue.push(c); // Re-queue in current session
+  } else {
+    if (q === 2) {
+      s.interval = Math.max(1, Math.round((s.interval || 1) * 1.2));
+      s.ease = Math.max(1.3, s.ease - 0.15);
+    } else if (q === 3) {
+      s.interval = s.rep === 0 ? 1 : (s.rep === 1 ? 3 : Math.round(s.interval * s.ease));
+    } else {
+      s.interval = s.rep === 0 ? 4 : Math.round((s.interval || 2) * s.ease * 1.3);
+      s.ease = Math.min(3.0, s.ease + 0.15);
+    }
+    s.rep++;
+    s.due = Date.now() + s.interval * 86400000;
+    if (STATE.mistakes[c.id] && q >= 3) {
+      STATE.mistakes[c.id] = Math.max(0, STATE.mistakes[c.id] - 1);
+    }
+  }
+  STATE.srs[c.id] = s;
+  await persistState();
+  updateHeaderStats();
+  srsIndex++;
+  renderSRSCard();
+}
+
+async function saveCurrentNote() {
+  const c = srsQueue[srsIndex];
+  if (!c) return;
+  const val = document.getElementById('fc-note').value.trim();
+  if (val) STATE.notes[c.id] = val;
+  else delete STATE.notes[c.id];
+  await persistState();
+  toast('Đã lưu ghi chú');
+}
+
+// --- Quiz Modes ---
+function populateQuizSources() {
+  const sel = document.getElementById('quiz-source');
+  const prev = sel.value;
+  let opts = `<option value="ALL">🌐 Tất cả từ đã nạp (${getAllCards().length} từ)</option>`;
+  opts += `<option value="MISTAKES">⚠️ Chỉ từ hay sai</option>`;
+  Object.keys(UNITS).sort((a,b) => {
+    const [ba, na] = a.split('-'); const [bb, nb] = b.split('-');
+    return ba.localeCompare(bb) || (Number(na) - Number(nb));
+  }).forEach(uk => {
+    const u = UNITS[uk];
+    opts += `<option value="${uk}">${CATALOG[u.book].short} — Unit ${u.unit}: ${escapeHtml(u.title)} (${u.items.length} từ)</option>`;
+  });
+  sel.innerHTML = opts;
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+function quickQuizUnit(uk) {
+  populateQuizSources();
+  document.getElementById('quiz-source').value = uk;
+  switchTab('quiz');
+  startQuiz();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const src = document.getElementById('quiz-source').value;
+  const mode = document.getElementById('quiz-mode').value;
+  let pool = [];
+  if (src === 'ALL') pool = getAllCards();
+  else if (src === 'MISTAKES') pool = getAllCards().filter(c => (STATE.mistakes[c.id] || 0) > 0);
+  else pool = getAllCards(src);
+
+  if (pool.length < 4) { toast('Cần ít nhất 4 từ trong nguồn đã chọn để tạo bài tập.'); return; }
+  const modes = ['mc-en-vi', 'mc-vi-en', 'cloze', 'dictation'];
+  quizList = shuffle(pool).slice(0, 12).map((card, i) => ({
+    card,
+    type: mode === 'mix' ? modes[i % modes.length] : mode
+  }));
+  quizIdx = 0; quizScore = 0;
+  document.getElementById('quiz-stage').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (quizIdx >= quizList.length) {
+    document.getElementById('q-progress').textContent = 'Hoàn thành!';
+    document.getElementById('q-bar').style.width = '100%';
+    document.getElementById('q-type-badge').textContent = 'KẾT QUẢ';
+    document.getElementById('q-prompt').textContent = `🎉 Bạn đạt ${quizScore} / ${quizList.length} điểm!`;
+    document.getElementById('q-sub').textContent = 'Các từ làm sai đã được tự động thêm vào danh sách Từ hay sai để bạn ôn lại.';
+    document.getElementById('q-body').innerHTML = `<button class="btn btn-primary btn-block" onclick="startQuiz()">🔁 Làm lượt mới</button>`;
+    document.getElementById('q-feedback').textContent = '';
+    document.getElementById('q-next').classList.add('hidden');
+    return;
+  }
+
+  quizAnswered = false;
+  const q = quizList[quizIdx];
+  const c = q.card;
+  const all = getAllCards();
+  document.getElementById('q-progress').textContent = `Câu ${quizIdx + 1} / ${quizList.length}`;
+  document.getElementById('q-score').textContent = `Điểm: ${quizScore}`;
+  document.getElementById('q-bar').style.width = `${Math.round((quizIdx / quizList.length) * 100)}%`;
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('q-next').classList.add('hidden');
+
+  const body = document.getElementById('q-body');
+  if (q.type === 'mc-en-vi' || q.type === 'mc-vi-en') {
+    const isEnVi = q.type === 'mc-en-vi';
+    document.getElementById('q-type-badge').textContent = isEnVi ? 'TRẮC NGHIỆM ANH → VIỆT' : 'TRẮC NGHIỆM VIỆT → ANH';
+    document.getElementById('q-prompt').textContent = isEnVi ? c.w : c.vi;
+    document.getElementById('q-sub').textContent = isEnVi ? `(${c.pos}) — Chọn nghĩa tiếng Việt đúng:` : `Định nghĩa Oxford: ${c.en}`;
+    const distractors = shuffle(all.filter(x => x.id !== c.id)).slice(0, 3);
+    const opts = shuffle([c, ...distractors]);
+    body.innerHTML = `<div class="opt-grid">` + opts.map((o, idx) =>
+      `<button class="opt-btn" data-id="${o.id}" onclick="checkMC(this, '${o.id === c.id ? '1' : '0'}')">${idx+1}. ${escapeHtml(isEnVi ? o.vi : o.w)}</button>`
+    ).join('') + `</div>`;
+    if (isEnVi) speakText(c.w, 1.0);
+  } else if (q.type === 'cloze') {
+    document.getElementById('q-type-badge').textContent = 'ĐIỀN TỪ VÀO NGỮ CẢNH';
+    const re = new RegExp(escapeRegex(c.w.split(' ')[0]), 'i');
+    const masked = c.ex.replace(new RegExp(escapeRegex(c.w), 'i'), '________');
+    const finalMasked = masked.includes('________') ? masked : c.ex.replace(re, '________');
+    document.getElementById('q-prompt').textContent = finalMasked;
+    document.getElementById('q-sub').textContent = `Gợi ý nghĩa: ${c.vi} (${c.pos})`;
+    body.innerHTML = `
+      <input type="text" id="q-input" class="input-box" placeholder="Gõ từ / cụm từ tiếng Anh..." onkeydown="if(event.key==='Enter') checkTyped()">
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="checkTyped()">✓ Kiểm tra</button>
+        <button class="btn btn-sm" onclick="showHint()">💡 Gợi ý chữ đầu</button>
+      </div>`;
+    setTimeout(() => document.getElementById('q-input')?.focus(), 50);
+  } else {
+    document.getElementById('q-type-badge').textContent = 'NGHE & GÕ CHÍNH TẢ';
+    document.getElementById('q-prompt').innerHTML = `<button class="btn btn-soft" onclick="speakText(quizList[quizIdx].card.w, 0.95)">🔊 Nghe lại từ</button> <button class="btn btn-sm" onclick="speakText(quizList[quizIdx].card.w, 0.7)">🐢 Nghe chậm</button>`;
+    document.getElementById('q-sub').textContent = `Nghĩa: ${c.vi}`;
+    body.innerHTML = `
+      <input type="text" id="q-input" class="input-box" placeholder="Gõ lại từ bạn nghe được..." onkeydown="if(event.key==='Enter') checkTyped()">
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="checkTyped()">✓ Kiểm tra</button>
+        <button class="btn btn-sm" onclick="showHint()">💡 Gợi ý chữ đầu</button>
+      </div>`;
+    speakText(c.w, 0.95);
+    setTimeout(() => document.getElementById('q-input')?.focus(), 50);
+  }
+}
+
+function showHint() {
+  const c = quizList[quizIdx].card;
+  const inp = document.getElementById('q-input');
+  if (inp) { inp.value = c.w.slice(0, Math.min(3, Math.ceil(c.w.length / 2))); inp.focus(); }
+}
+
+async function recordQuizResult(correct) {
+  const c = quizList[quizIdx].card;
+  markStudyToday();
+  if (correct) {
+    quizScore++;
+    if (STATE.mistakes[c.id]) STATE.mistakes[c.id] = Math.max(0, STATE.mistakes[c.id] - 1);
+  } else {
+    STATE.mistakes[c.id] = (STATE.mistakes[c.id] || 0) + 1;
+  }
+  await persistState();
+  updateHeaderStats();
+  document.getElementById('q-score').textContent = `Điểm: ${quizScore}`;
+  document.getElementById('q-next').classList.remove('hidden');
+}
+
+function checkMC(btn, isCorrect) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const c = quizList[quizIdx].card;
+  const ok = isCorrect === '1';
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    if (b.dataset.id === c.id) b.classList.add('correct');
+    else if (b === btn && !ok) b.classList.add('wrong');
+  });
+  document.getElementById('q-feedback').innerHTML = ok
+    ? `<span style="color:var(--green)">✅ Chính xác! "${escapeHtml(c.w)}" = ${escapeHtml(c.vi)}</span>`
+    : `<span style="color:var(--red)">❌ Chưa đúng. Đáp án: <b>${escapeHtml(c.w)}</b> — ${escapeHtml(c.vi)}</span>`;
+  recordQuizResult(ok);
+}
+
+function normStr(s) { return s.toLowerCase().replace(/[^a-z0-9\s'-]/g, '').replace(/\s+/g, ' ').trim(); }
+
+function checkTyped() {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const c = quizList[quizIdx].card;
+  const val = normStr(document.getElementById('q-input').value || '');
+  const target = normStr(c.w);
+  const ok = val === target;
+  document.getElementById('q-feedback').innerHTML = ok
+    ? `<span style="color:var(--green)">✅ Chuẩn xác! ${escapeHtml(c.w)}</span>`
+    : `<span style="color:var(--red)">❌ Đáp án đúng là: <b>${escapeHtml(c.w)}</b></span><div class="muted" style="margin-top:4px;">Ví dụ: ${escapeHtml(c.ex)}</div>`;
+  speakText(c.w, 1.0);
+  recordQuizResult(ok);
+}
+
+function nextQuestion() { quizIdx++; renderQuestion(); }
+
+// --- Dictionary View ---
+function renderDict() {
+  const q = (document.getElementById('dict-search').value || '').trim().toLowerCase();
+  const f = document.getElementById('dict-filter').value;
+  let cards = getAllCards();
+  if (f === 'mistakes') cards = cards.filter(c => (STATE.mistakes[c.id] || 0) > 0);
+  if (f === 'notes') cards = cards.filter(c => !!STATE.notes[c.id]);
+  if (q) {
+    cards = cards.filter(c =>
+      (c.w + ' ' + c.vi + ' ' + c.en + ' ' + (c.col || '')).toLowerCase().includes(q)
+    );
+  }
+  document.getElementById('dict-count').textContent = `Hiển thị ${Math.min(cards.length, 150)} / ${cards.length} từ`;
+  const list = document.getElementById('dict-list');
+  list.innerHTML = cards.slice(0, 150).map(c => `
+    <div class="word-item">
+      <div style="flex:1;">
+        <div>
+          <strong style="color:var(--primary); font-size:1.08em;">${escapeHtml(c.w)}</strong>
+          <span class="badge badge-pos">${escapeHtml(c.pos)}</span>
+          <span class="muted">(${CATALOG[c.book].short} U${c.unit})</span>
+          ${STATE.mistakes[c.id] ? `<span class="badge" style="background:var(--red-soft);color:var(--red);">Sai ${STATE.mistakes[c.id]}</span>` : ''}
+        </div>
+        <div style="color:var(--green); font-weight:700; margin-top:2px;">${escapeHtml(c.vi)}</div>
+        <div class="muted">${escapeHtml(c.en)}</div>
+        <div style="margin-top:3px; font-style:italic;">"${escapeHtml(c.ex)}"</div>
+        ${c.col ? `<div class="muted" style="margin-top:2px;">💡 ${escapeHtml(c.col)}</div>` : ''}
+        ${STATE.notes[c.id] ? `<div style="margin-top:3px; color:var(--amber);">📝 ${escapeHtml(STATE.notes[c.id])}</div>` : ''}
+      </div>
+      <button class="btn btn-sm" onclick="speakText('${escapeJs(c.w)}', 1.0)">🔊</button>
+    </div>
+  `).join('') || `<div class="muted" style="padding:16px 0;">Không tìm thấy từ nào.</div>`;
+}
+
+// --- Import / Export Packs & Progress ---
+async function importUnitPacks(evt) {
+  const files = Array.from(evt.target.files || []);
+  if (!files.length) return;
+  let addedUnits = 0, addedWords = 0;
+  for (const file of files) {
+    try {
+      const txt = await file.text();
+      const json = JSON.parse(txt);
+      const packUnits = json.units || json;
+      for (const [k, u] of Object.entries(packUnits)) {
+        if (u && u.book && u.unit && Array.isArray(u.items)) {
+          UNITS[k] = u;
+          addedUnits++;
+          addedWords += u.items.length;
+        }
+      }
+    } catch (e) {
+      toast('Lỗi đọc file: ' + file.name);
+    }
+  }
+  await persistUnits();
+  refreshAllUI();
+  evt.target.value = '';
+  toast(`✅ Đã nạp thành công ${addedUnits} Unit (${addedWords} từ)!`);
+}
+
+function downloadJson(obj, filename) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportAllUnitsPack() {
+  downloadJson({ version: 1, exportedAt: new Date().toISOString(), units: UNITS }, 'ows-all-loaded-units.json');
+  toast('Đã xuất toàn bộ gói từ vựng!');
+}
+
+function exportProgress() {
+  downloadJson({ version: 1, exportedAt: new Date().toISOString(), state: STATE }, `ows-backup-${new Date().toISOString().slice(0,10)}.json`);
+  toast('Đã xuất file sao lưu tiến độ!');
+}
+
+async function importProgress(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.state) {
+      STATE = Object.assign(STATE, data.state);
+      await persistState();
+      refreshAllUI();
+      toast('✅ Đã khôi phục tiến độ học!');
+    } else {
+      toast('File không đúng định dạng sao lưu.');
+    }
+  } catch {
+    toast('Lỗi đọc file sao lưu.');
+  }
+  evt.target.value = '';
+}
+
+// --- Optional Firebase Realtime Database REST Sync ---
+async function saveFirebaseConfig() {
+  STATE.firebase.url = document.getElementById('fb-url').value.trim().replace(/\/+$/, '');
+  STATE.firebase.key = document.getElementById('fb-key').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  await persistState();
+  toast('Đã lưu cấu hình Firebase!');
+}
+
+async function syncPush() {
+  await saveFirebaseConfig();
+  if (!STATE.firebase.url || !STATE.firebase.key) { toast('Vui lòng nhập URL Firebase và Mã đồng bộ.'); return; }
+  try {
+    const res = await fetch(`${STATE.firebase.url}/ows_users/${STATE.firebase.key}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updatedAt: Date.now(), state: STATE })
+    });
+    if (!res.ok) throw new Error(res.status);
+    toast('☁️ Đã đẩy tiến độ lên Firebase thành công!');
+  } catch (e) {
+    toast('❌ Lỗi đồng bộ lên Firebase. Kiểm tra URL và Rules.');
+  }
+}
+
+async function syncPull() {
+  await saveFirebaseConfig();
+  if (!STATE.firebase.url || !STATE.firebase.key) { toast('Vui lòng nhập URL Firebase và Mã đồng bộ.'); return; }
+  try {
+    const res = await fetch(`${STATE.firebase.url}/ows_users/${STATE.firebase.key}.json`);
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    if (data && data.state) {
+      const fbKeep = STATE.firebase;
+      STATE = Object.assign(STATE, data.state);
+      STATE.firebase = fbKeep;
+      await persistState();
+      refreshAllUI();
+      toast('☁️ Đã tải tiến độ từ Firebase về máy!');
+    } else {
+      toast('Chưa có dữ liệu trên Firebase cho mã này.');
+    }
+  } catch (e) {
+    toast('❌ Lỗi tải dữ liệu từ Firebase.');
+  }
+}
+
+// --- Preferences ---
+function applyPrefs(save = true) {
+  STATE.prefs.font = document.getElementById('pref-font').value;
+  STATE.prefs.size = document.getElementById('pref-size').value;
+  STATE.prefs.voice = document.getElementById('voice-select').value;
+  document.body.classList.toggle('font-serif', STATE.prefs.font === 'serif');
+  document.body.classList.toggle('fs-lg', STATE.prefs.size === 'lg');
+  document.body.classList.toggle('fs-xl', STATE.prefs.size === 'xl');
+  document.body.classList.toggle('dark', !!STATE.prefs.dark);
+  if (save) persistState();
+}
+function savePrefs() { applyPrefs(true); }
+function toggleDark() { STATE.prefs.dark = !STATE.prefs.dark; applyPrefs(true); }
+
+// --- Keyboard Shortcuts (Windows PC) ---
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (!document.getElementById('tab-srs').classList.contains('hidden')) {
+    if (e.code === 'Space') { e.preventDefault(); if (!srsFlipped) flipCard(); }
+    if (e.key === 'a' || e.key === 'A') speakCurrent(1.0);
+    if (srsFlipped && ['1','2','3','4'].includes(e.key)) rateCard(Number(e.key));
+  }
+});
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escapeJs(s) { return String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+init();
+</script>
+</body>
+</html>

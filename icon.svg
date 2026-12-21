@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#1e40af"/>
+  <rect x="76" y="96" width="360" height="320" rx="34" fill="#ffffff"/>
+  <rect x="76" y="96" width="66" height="320" rx="18" fill="#ea580c"/>
+  <text x="285" y="245" font-family="Tahoma, sans-serif" font-size="96" font-weight="bold" fill="#1e40af" text-anchor="middle">OWS</text>
+  <text x="285" y="330" font-family="Tahoma, sans-serif" font-size="44" font-weight="bold" fill="#4b5563" text-anchor="middle">240 UNITS</text>
+</svg>
