@@ -1,4 +1,4 @@
-const CACHE = 'ows-studio-v4-fbkeyfix';
+const CACHE = 'ows-studio-v5-priority';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

@@ -288,12 +288,75 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
 .diag-advice ul { margin: 6px 0 0; padding-left: 20px; }
 .diag-advice li { margin-bottom: 4px; }
 .fb-label { display: block; font-size: 0.86em; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+/* Priority 3-Tier Filters & Badges (v5) */
+.prio-launcher {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.prio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.prio-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.86em;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 38px;
+  transition: 0.15s;
+}
+.prio-chip:active { transform: scale(0.97); }
+.prio-chip.all { border-color: #1e40af; background: var(--primary-soft); color: var(--primary); }
+.prio-chip.high { border-color: #b91c1c; background: var(--red-soft); color: var(--red); }
+.prio-chip.medium { border-color: #b45309; background: var(--amber-soft); color: var(--amber); }
+.prio-chip.low { border-color: #15803d; background: var(--green-soft); color: var(--green); }
+.prio-chip.active.all { background: #1e40af; color: #ffffff; border-color: #1e40af; }
+.prio-chip.active.high { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
+.prio-chip.active.medium { background: #b45309; color: #ffffff; border-color: #b45309; }
+.prio-chip.active.low { background: #15803d; color: #ffffff; border-color: #15803d; }
+
+.badge-prio-high { background: var(--red-soft); color: var(--red); }
+.badge-prio-medium { background: var(--amber-soft); color: var(--amber); }
+.badge-prio-low { background: var(--green-soft); color: var(--green); }
+.badge-prio-new { background: var(--primary-soft); color: var(--primary); }
+
+.srs-meta-line {
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.84em;
+  line-height: 1.4;
+}
+.unit-prio-pills {
+  display: inline-flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-left: 6px;
+}
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <div class="brand">📘 OWS Studio <span style="font-size:0.68em;padding:2px 6px;border-radius:6px;background:var(--primary-soft);color:var(--primary);font-weight:700;">v4</span></div>
+  <div class="brand">📘 OWS Studio <span style="font-size:0.68em;padding:2px 6px;border-radius:6px;background:var(--primary-soft);color:var(--primary);font-weight:700;">v5</span></div>
   <div class="stats-pill">
     <span class="pill streak" id="hdr-streak">🔥 0 ngày</span>
     <span class="pill due" id="hdr-due">⏰ 0 cần ôn</span>
@@ -317,6 +380,15 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
           <button class="btn btn-red btn-sm" onclick="startMistakeReview()">⚠️ Từ hay sai (<span id="btn-err-cnt">0</span>)</button>
         </div>
       </div>
+      <div class="prio-launcher">
+        <span class="muted" style="font-weight:700;">Lọc ôn nhanh:</span>
+        <button class="prio-chip high" onclick="startPriorityReview('high')">🔴 Cần ôn nhiều (<span id="btn-prio-high">0</span>)</button>
+        <button class="prio-chip medium" onclick="startPriorityReview('medium')">🟡 Củng cố (<span id="btn-prio-med">0</span>)</button>
+        <button class="prio-chip low" onclick="startPriorityReview('low')">🟢 Duy trì (<span id="btn-prio-low">0</span>)</button>
+        <label class="row muted" style="cursor:pointer; font-weight:700; font-size:0.86em; margin-left:auto;">
+          <input type="checkbox" id="prio-only-due" onchange="updateHeaderStats()"> Chỉ lấy từ đến hạn
+        </label>
+      </div>
     </div>
 
     <div class="book-tabs">
@@ -326,7 +398,14 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
     </div>
 
     <div class="row" style="margin-bottom:12px;">
-      <input type="text" id="unit-filter" class="input-box" style="flex:1;" placeholder="Tìm tên Unit hoặc số Unit (vd: 5, feelings, money)..." oninput="renderUnits()">
+      <input type="text" id="unit-filter" class="input-box" style="flex:1; min-width:200px;" placeholder="Tìm tên Unit hoặc số Unit (vd: 5, feelings, money)..." oninput="renderUnits()">
+      <select id="unit-priority-filter" class="btn btn-sm" style="min-height:44px;" onchange="renderUnits()">
+        <option value="all">Mọi Unit</option>
+        <option value="due">⏰ Có từ đến hạn</option>
+        <option value="high">🔴 Có từ cần ôn nhiều</option>
+        <option value="medium">🟡 Có từ củng cố</option>
+        <option value="low">🟢 Có từ duy trì</option>
+      </select>
       <label class="row muted" style="cursor:pointer; font-weight:700;">
         <input type="checkbox" id="only-ready" onchange="renderUnits()"> Chỉ hiện Unit đã nạp
       </label>
@@ -352,19 +431,30 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
           <button class="btn btn-sm" onclick="speakCurrent(0.72)">🐢 Chậm</button>
         </div>
       </div>
+      <div id="srs-priority-bar" class="prio-bar">
+        <button class="prio-chip all active" id="srs-pf-all" onclick="setSRSPriorityFilter('all')">Tất cả (<span id="srs-pc-all">0</span>)</button>
+        <button class="prio-chip high" id="srs-pf-high" onclick="setSRSPriorityFilter('high')">🔴 Cần ôn nhiều (<span id="srs-pc-high">0</span>)</button>
+        <button class="prio-chip medium" id="srs-pf-medium" onclick="setSRSPriorityFilter('medium')">🟡 Củng cố (<span id="srs-pc-med">0</span>)</button>
+        <button class="prio-chip low" id="srs-pf-low" onclick="setSRSPriorityFilter('low')">🟢 Duy trì (<span id="srs-pc-low">0</span>)</button>
+      </div>
       <div class="progress-bar"><div class="progress-fill" id="srs-bar" style="width:0%"></div></div>
 
       <div id="srs-empty" class="hidden" style="text-align:center; padding:30px 10px;">
-        <h3>🎉 Bạn đã hoàn thành phiên ôn tập!</h3>
-        <p class="muted">Chọn một Unit khác trong Thư viện hoặc chuyển sang tab Luyện tập để làm bài tập ngữ cảnh.</p>
-        <button class="btn btn-primary" onclick="switchTab('units')">Quay lại Thư viện</button>
+        <h3 id="srs-empty-title">🎉 Bạn đã hoàn thành phiên ôn tập!</h3>
+        <p class="muted" id="srs-empty-desc">Chọn một Unit khác trong Thư viện hoặc chuyển sang tab Luyện tập để làm bài tập ngữ cảnh.</p>
+        <div class="row" id="srs-empty-actions" style="justify-content:center; margin-top:12px;">
+          <button class="btn btn-primary" onclick="switchTab('units')">Quay lại Thư viện</button>
+        </div>
       </div>
 
       <div id="srs-card-area">
         <div class="fc-wrap">
           <div>
             <div class="row" style="justify-content:space-between;">
-              <span class="badge badge-pos" id="fc-pos">WORD</span>
+              <div class="row" style="gap:6px;">
+                <span class="badge badge-pos" id="fc-pos">WORD</span>
+                <span class="badge badge-prio-new" id="fc-prio-badge">✨ Từ mới</span>
+              </div>
               <span class="muted" id="fc-unit-tag">Unit</span>
             </div>
             <div class="fc-word" id="fc-word">word</div>
@@ -381,6 +471,7 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
                 <div id="fc-ex"></div>
               </div>
               <div class="fc-col hidden" id="fc-col"></div>
+              <div class="srs-meta-line" id="fc-srs-meta"></div>
               <div style="margin-top:12px;">
                 <label class="muted" style="font-weight:700; display:block; margin-bottom:4px;">📝 Ghi chú cá nhân (tự lưu):</label>
                 <input type="text" id="fc-note" class="input-box" placeholder="Ghi mẹo nhớ, cụm hay dùng cho Writing/Speaking..." onchange="saveCurrentNote()">
@@ -449,8 +540,12 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
         <input type="text" id="dict-search" class="input-box" style="flex:1;" placeholder="Tra từ tiếng Anh, nghĩa tiếng Việt, collocation..." oninput="renderDict()">
         <select id="dict-filter" class="btn btn-sm" onchange="renderDict()">
           <option value="all">Tất cả từ đã nạp</option>
-          <option value="mistakes">Chỉ từ hay sai</option>
-          <option value="notes">Chỉ từ có ghi chú</option>
+          <option value="prio-high">🔴 Cần ôn nhiều</option>
+          <option value="prio-medium">🟡 Ôn củng cố</option>
+          <option value="prio-low">🟢 Ôn duy trì</option>
+          <option value="prio-new">✨ Từ chưa học</option>
+          <option value="mistakes">⚠️ Chỉ từ hay sai</option>
+          <option value="notes">📝 Chỉ từ có ghi chú</option>
         </select>
       </div>
       <div class="muted" id="dict-count"></div>
@@ -481,7 +576,7 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
     </div>
 
     <div class="card">
-      <h2>☁️ Đồng bộ iPhone ↔ Windows (Firebase Realtime DB · v4)</h2>
+      <h2>☁️ Đồng bộ iPhone ↔ Windows (Firebase Realtime DB · v5)</h2>
       <p class="muted">Dán đường dẫn gốc từ <b>Build → Realtime Database → tab Data</b> (vd: <code>https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app</code>) và mã đồng bộ riêng (chữ không dấu, số, <code>-</code> hoặc <code>_</code>). Bấm <b>🩺 Kiểm tra kết nối</b> để tự chẩn đoán lỗi URL/Rules.</p>
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
@@ -621,6 +716,10 @@ let STATE = {
 
 let currentBook = 'intermediate';
 let srsQueue = [];
+let srsBaseQueue = [];
+let srsBaseTitle = '';
+let srsBaseSortByPrio = false;
+let srsPriorityFilter = 'all'; // 'all' | 'high' | 'medium' | 'low'
 let srsIndex = 0;
 let srsFlipped = false;
 
@@ -703,15 +802,81 @@ function markStudyToday() {
   STATE.lastStudyDate = today;
 }
 
+// --- 3-Level Priority Classification (v5) ---
+const PRIO_META = {
+  high:   { rank: 0, label: '🔴 Cần ôn nhiều', short: '🔴', cls: 'badge-prio-high' },
+  medium: { rank: 1, label: '🟡 Củng cố',      short: '🟡', cls: 'badge-prio-medium' },
+  low:    { rank: 2, label: '🟢 Duy trì',      short: '🟢', cls: 'badge-prio-low' },
+  new:    { rank: 3, label: '✨ Từ mới',       short: '✨', cls: 'badge-prio-new' }
+};
+
+function getCardPriority(id) {
+  const s = STATE.srs[id];
+  const errs = STATE.mistakes[id] || 0;
+  if (!s && errs === 0) return 'new';
+  const lapses = s ? (s.lapses || 0) : 0;
+  const ease = (s && typeof s.ease === 'number') ? s.ease : 2.5;
+  const interval = (s && typeof s.interval === 'number') ? s.interval : 0;
+  // High: active mistakes, low ease (<2.2), short interval (<=2d), or forgotten before reaching 14d stability
+  if (errs > 0 || ease < 2.2 || interval <= 2 || (lapses > 0 && interval < 14)) return 'high';
+  // Low: well-consolidated (>=14d or high ease >=2.6 with zero active mistakes)
+  if (interval >= 14 || ease >= 2.6) return 'low';
+  // Medium: 3-13 days consolidation window
+  return 'medium';
+}
+
+function isCardDue(id, now = Date.now()) {
+  const s = STATE.srs[id];
+  return !!(s && s.due <= now);
+}
+
+function sortCardsByPriority(cards) {
+  return cards.slice().sort((a, b) => {
+    const pa = PRIO_META[getCardPriority(a.id)].rank;
+    const pb = PRIO_META[getCardPriority(b.id)].rank;
+    if (pa !== pb) return pa - pb;
+    const ea = STATE.mistakes[a.id] || 0;
+    const eb = STATE.mistakes[b.id] || 0;
+    if (ea !== eb) return eb - ea;
+    const sa = STATE.srs[a.id];
+    const sb = STATE.srs[b.id];
+    const easeA = (sa && typeof sa.ease === 'number') ? sa.ease : 2.5;
+    const easeB = (sb && typeof sb.ease === 'number') ? sb.ease : 2.5;
+    if (Math.abs(easeA - easeB) > 0.001) return easeA - easeB;
+    const dueA = (sa && typeof sa.due === 'number') ? sa.due : Infinity;
+    const dueB = (sb && typeof sb.due === 'number') ? sb.due : Infinity;
+    return dueA - dueB;
+  });
+}
+
+function countPriorities(cards, onlyDue = false) {
+  const now = Date.now();
+  const counts = { total: 0, high: 0, medium: 0, low: 0, new: 0 };
+  for (const c of cards) {
+    if (onlyDue && !isCardDue(c.id, now)) continue;
+    counts[getCardPriority(c.id)]++;
+    counts.total++;
+  }
+  return counts;
+}
+
 function updateHeaderStats() {
   const all = getAllCards();
   const now = Date.now();
   let dueCnt = 0, errCnt = 0;
   for (const c of all) {
-    const s = STATE.srs[c.id];
-    if (s && s.due <= now) dueCnt++;
-    if (STATE.mistakes[c.id] > 0) errCnt++;
+    if (isCardDue(c.id, now)) dueCnt++;
+    if ((STATE.mistakes[c.id] || 0) > 0) errCnt++;
   }
+  const onlyDue = !!document.getElementById('prio-only-due')?.checked;
+  const pc = countPriorities(all, onlyDue);
+  const elPH = document.getElementById('btn-prio-high');
+  const elPM = document.getElementById('btn-prio-med');
+  const elPL = document.getElementById('btn-prio-low');
+  if (elPH) elPH.textContent = pc.high;
+  if (elPM) elPM.textContent = pc.medium;
+  if (elPL) elPL.textContent = pc.low;
+
   const loadedUnits = Object.keys(UNITS).length;
   document.getElementById('hdr-streak').textContent = `🔥 ${STATE.streak} ngày`;
   document.getElementById('hdr-due').textContent = `⏰ ${dueCnt} cần ôn`;
@@ -719,7 +884,7 @@ function updateHeaderStats() {
   document.getElementById('btn-due-cnt').textContent = dueCnt;
   document.getElementById('btn-err-cnt').textContent = errCnt;
   document.getElementById('summary-line').textContent =
-    `Đã nạp ${loadedUnits}/240 Unit (${all.length} từ/cụm từ). Bạn có thể nạp thêm các gói Unit JSON bất cứ lúc nào trong tab Dữ liệu.`;
+    `Đã nạp ${loadedUnits}/240 Unit (${all.length} từ/cụm từ). Đang theo dõi: 🔴 ${countPriorities(all).high} khó · 🟡 ${countPriorities(all).medium} củng cố · 🟢 ${countPriorities(all).low} duy trì.`;
 
   ['basic', 'intermediate', 'advanced'].forEach(b => {
     const cnt = Object.keys(UNITS).filter(k => k.startsWith(b + '-')).length;
@@ -732,6 +897,7 @@ function refreshAllUI() {
   renderUnits();
   populateQuizSources();
   renderDict();
+  renderSRSPriorityBar();
 }
 
 function switchTab(name) {
@@ -741,6 +907,23 @@ function switchTab(name) {
   });
   if (name === 'dict') renderDict();
   if (name === 'quiz') populateQuizSources();
+  if (name === 'srs') {
+    if (!srsBaseQueue.length) {
+      const due = getAllCards().filter(c => isCardDue(c.id));
+      if (due.length) {
+        srsBaseQueue = sortCardsByPriority(due);
+        srsBaseTitle = `⏰ Ôn tập đến hạn (${due.length} từ)`;
+        srsBaseSortByPrio = true;
+        srsPriorityFilter = 'all';
+        applySRSQueueFilter();
+      } else {
+        renderSRSPriorityBar();
+        renderSRSCard();
+      }
+    } else {
+      renderSRSPriorityBar();
+    }
+  }
   window.scrollTo(0, 0);
 }
 
@@ -755,8 +938,10 @@ function selectBook(b) {
 function renderUnits() {
   const book = CATALOG[currentBook];
   const q = (document.getElementById('unit-filter').value || '').trim().toLowerCase();
+  const prioFilter = document.getElementById('unit-priority-filter')?.value || 'all';
   const onlyReady = document.getElementById('only-ready').checked;
   const cont = document.getElementById('modules-container');
+  const now = Date.now();
   let html = '';
 
   book.modules.forEach((mod, mi) => {
@@ -771,17 +956,37 @@ function renderUnits() {
       if (q && !(`unit ${num} ${title} ${mod.name}`).toLowerCase().includes(q)) return;
 
       const count = isReady ? uData.items.length : 0;
-      let learned = 0;
+      let learned = 0, pHigh = 0, pMed = 0, pLow = 0, uDue = 0;
       if (isReady) {
-        uData.items.forEach((_, i) => { if (STATE.srs[cardId(uk, i)]) learned++; });
+        uData.items.forEach((_, i) => {
+          const id = cardId(uk, i);
+          if (STATE.srs[id]) learned++;
+          if (isCardDue(id, now)) uDue++;
+          const pr = getCardPriority(id);
+          if (pr === 'high') pHigh++;
+          else if (pr === 'medium') pMed++;
+          else if (pr === 'low') pLow++;
+        });
       }
+
+      if (prioFilter === 'due' && uDue === 0) return;
+      if (prioFilter === 'high' && pHigh === 0) return;
+      if (prioFilter === 'medium' && pMed === 0) return;
+      if (prioFilter === 'low' && pLow === 0) return;
+
+      const prioPills = [];
+      if (pHigh) prioPills.push(`<span class="badge badge-prio-high">🔴 ${pHigh}</span>`);
+      if (pMed) prioPills.push(`<span class="badge badge-prio-medium">🟡 ${pMed}</span>`);
+      if (pLow) prioPills.push(`<span class="badge badge-prio-low">🟢 ${pLow}</span>`);
+      if (uDue) prioPills.push(`<span class="badge" style="background:var(--primary-soft);color:var(--primary);">⏰ ${uDue}</span>`);
+
       rows.push(`
         <div class="unit-row ${isReady ? 'ready' : 'pending'}">
           <div class="unit-info">
             <div class="unit-title">Unit ${num}: ${escapeHtml(title)}</div>
             <div class="muted" style="margin-top:3px;">
               ${isReady
-                ? `<span class="badge badge-ready">✓ Đã nạp (${count} từ)</span> &nbsp;Đã học: ${learned}/${count}`
+                ? `<span class="badge badge-ready">✓ Đã nạp (${count} từ)</span> &nbsp;Đã học: ${learned}/${count}${prioPills.length ? `<span class="unit-prio-pills">${prioPills.join('')}</span>` : ''}`
                 : `<span class="badge badge-pending">Chưa nạp gói JSON</span>`}
             </div>
           </div>
@@ -1065,51 +1270,153 @@ function speakExample() {
 }
 
 // --- Flashcard SRS (SM-2) ---
+function renderSRSPriorityBar() {
+  const bar = document.getElementById('srs-priority-bar');
+  if (!bar) return;
+  const counts = countPriorities(srsBaseQueue);
+  const elAll = document.getElementById('srs-pc-all');
+  const elH = document.getElementById('srs-pc-high');
+  const elM = document.getElementById('srs-pc-med');
+  const elL = document.getElementById('srs-pc-low');
+  if (elAll) elAll.textContent = srsBaseQueue.length;
+  if (elH) elH.textContent = counts.high;
+  if (elM) elM.textContent = counts.medium;
+  if (elL) elL.textContent = counts.low;
+  ['all', 'high', 'medium', 'low'].forEach(t => {
+    const btn = document.getElementById('srs-pf-' + t);
+    if (btn) btn.classList.toggle('active', srsPriorityFilter === t);
+  });
+}
+
+function applySRSQueueFilter() {
+  const base = srsPriorityFilter === 'all'
+    ? (srsBaseSortByPrio ? sortCardsByPriority(srsBaseQueue) : srsBaseQueue.slice())
+    : sortCardsByPriority(srsBaseQueue.filter(c => getCardPriority(c.id) === srsPriorityFilter));
+  srsQueue = base;
+  srsIndex = 0;
+  const titleEl = document.getElementById('srs-deck-title');
+  if (titleEl) {
+    titleEl.textContent = srsPriorityFilter === 'all'
+      ? (srsBaseTitle || 'Flashcard SRS (Anki)')
+      : `${srsBaseTitle || 'Flashcard SRS'} · ${PRIO_META[srsPriorityFilter].label}`;
+  }
+  renderSRSPriorityBar();
+  renderSRSCard();
+}
+
+function setSRSPriorityFilter(tier) {
+  srsPriorityFilter = tier;
+  applySRSQueueFilter();
+}
+
 function startUnitSRS(uk) {
   const cards = getAllCards(uk);
   if (!cards.length) return;
-  srsQueue = cards;
-  srsIndex = 0;
-  document.getElementById('srs-deck-title').textContent = `${CATALOG[UNITS[uk].book].short} — Unit ${UNITS[uk].unit}: ${UNITS[uk].title}`;
+  srsBaseQueue = cards;
+  srsBaseTitle = `${CATALOG[UNITS[uk].book].short} — Unit ${UNITS[uk].unit}: ${UNITS[uk].title}`;
+  srsBaseSortByPrio = false;
+  srsPriorityFilter = 'all';
   switchTab('srs');
-  renderSRSCard();
+  applySRSQueueFilter();
 }
 
 function startDueReview() {
   const now = Date.now();
-  const due = getAllCards().filter(c => STATE.srs[c.id] && STATE.srs[c.id].due <= now);
+  const due = getAllCards().filter(c => isCardDue(c.id, now));
   if (!due.length) { toast('Hiện chưa có từ nào đến hạn ôn!'); return; }
-  srsQueue = due;
-  srsIndex = 0;
-  document.getElementById('srs-deck-title').textContent = `⏰ Ôn tập đến hạn (${due.length} từ)`;
+  srsBaseQueue = sortCardsByPriority(due);
+  srsBaseTitle = `⏰ Ôn tập đến hạn (${due.length} từ)`;
+  srsBaseSortByPrio = true;
+  srsPriorityFilter = 'all';
   switchTab('srs');
-  renderSRSCard();
+  applySRSQueueFilter();
 }
 
 function startMistakeReview() {
   const errs = getAllCards().filter(c => (STATE.mistakes[c.id] || 0) > 0);
   if (!errs.length) { toast('Tuyệt vời! Bạn chưa có từ hay sai nào.'); return; }
-  srsQueue = errs;
-  srsIndex = 0;
-  document.getElementById('srs-deck-title').textContent = `⚠️ Ôn tập từ hay sai (${errs.length} từ)`;
+  srsBaseQueue = sortCardsByPriority(errs);
+  srsBaseTitle = `⚠️ Ôn tập từ hay sai (${errs.length} từ)`;
+  srsBaseSortByPrio = true;
+  srsPriorityFilter = 'all';
   switchTab('srs');
-  renderSRSCard();
+  applySRSQueueFilter();
+}
+
+function startPriorityReview(tier) {
+  const onlyDue = !!document.getElementById('prio-only-due')?.checked;
+  const now = Date.now();
+  const matched = getAllCards().filter(c =>
+    getCardPriority(c.id) === tier && (!onlyDue || isCardDue(c.id, now))
+  );
+  if (!matched.length) {
+    toast(onlyDue
+      ? `Chưa có từ đến hạn ở mức ${PRIO_META[tier].label}.`
+      : `Chưa có từ nào ở mức ${PRIO_META[tier].label}. Hãy học thêm thẻ mới hoặc bỏ lọc!`);
+    return;
+  }
+  const allStudied = getAllCards().filter(c => {
+    const p = getCardPriority(c.id);
+    return p !== 'new' && (!onlyDue || isCardDue(c.id, now));
+  });
+  srsBaseQueue = sortCardsByPriority(allStudied);
+  srsBaseTitle = onlyDue ? '⏰ Từ đã học đến hạn' : '🌐 Toàn bộ từ đã học (240 Unit)';
+  srsBaseSortByPrio = true;
+  srsPriorityFilter = tier;
+  switchTab('srs');
+  applySRSQueueFilter();
 }
 
 function renderSRSCard() {
   const emptyEl = document.getElementById('srs-empty');
+  const emptyTitle = document.getElementById('srs-empty-title');
+  const emptyDesc = document.getElementById('srs-empty-desc');
+  const emptyActions = document.getElementById('srs-empty-actions');
   const cardArea = document.getElementById('srs-card-area');
   if (!srsQueue.length || srsIndex >= srsQueue.length) {
     emptyEl.classList.remove('hidden');
     cardArea.classList.add('hidden');
-    document.getElementById('srs-bar').style.width = '100%';
+    document.getElementById('srs-bar').style.width = srsQueue.length ? '100%' : '0%';
     document.getElementById('srs-counter').textContent = `${srsQueue.length} / ${srsQueue.length}`;
+
+    if (!srsBaseQueue.length) {
+      emptyTitle.textContent = '📚 Chưa có bộ thẻ nào đang mở';
+      emptyDesc.textContent = 'Chọn một Unit trong Thư viện hoặc nhấn các nút lọc 3 mức ưu tiên bên dưới.';
+      emptyActions.innerHTML = `
+        <button class="prio-chip high" onclick="startPriorityReview('high')">🔴 Cần ôn nhiều</button>
+        <button class="prio-chip medium" onclick="startPriorityReview('medium')">🟡 Củng cố</button>
+        <button class="prio-chip low" onclick="startPriorityReview('low')">🟢 Duy trì</button>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('units')">Quay lại Thư viện</button>
+      `;
+    } else if (!srsQueue.length && srsPriorityFilter !== 'all') {
+      emptyTitle.textContent = `Không có từ mức ${PRIO_META[srsPriorityFilter].label} trong bộ thẻ này`;
+      emptyDesc.textContent = 'Bạn có thể hiển thị lại toàn bộ thẻ của phiên hiện tại hoặc mở mức này trên cả 240 Unit.';
+      emptyActions.innerHTML = `
+        <button class="btn btn-soft btn-sm" onclick="setSRSPriorityFilter('all')">Hiện tất cả thẻ trong phiên</button>
+        <button class="prio-chip ${srsPriorityFilter}" onclick="startPriorityReview('${srsPriorityFilter}')">Mở trên cả 240 Unit</button>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('units')">Quay lại Thư viện</button>
+      `;
+    } else {
+      emptyTitle.textContent = '🎉 Bạn đã hoàn thành phiên ôn tập!';
+      emptyDesc.textContent = 'Chọn một Unit khác trong Thư viện, chuyển bộ lọc ưu tiên phía trên, hoặc sang tab Luyện tập.';
+      emptyActions.innerHTML = `
+        <button class="btn btn-primary" onclick="switchTab('units')">Quay lại Thư viện</button>
+      `;
+    }
     return;
   }
   emptyEl.classList.add('hidden');
   cardArea.classList.remove('hidden');
   const c = srsQueue[srsIndex];
   srsFlipped = false;
+
+  const pr = getCardPriority(c.id);
+  const pm = PRIO_META[pr];
+  const prioBadge = document.getElementById('fc-prio-badge');
+  if (prioBadge) {
+    prioBadge.className = 'badge ' + pm.cls;
+    prioBadge.textContent = pm.label;
+  }
 
   document.getElementById('srs-counter').textContent = `Thẻ ${srsIndex + 1} / ${srsQueue.length}`;
   document.getElementById('srs-bar').style.width = `${Math.round((srsIndex / srsQueue.length) * 100)}%`;
@@ -1124,13 +1431,29 @@ function renderSRSCard() {
   if (c.col) { colEl.textContent = '💡 Collocation / Lưu ý: ' + c.col; colEl.classList.remove('hidden'); }
   else colEl.classList.add('hidden');
 
+  const sRaw = STATE.srs[c.id];
+  const errCnt = STATE.mistakes[c.id] || 0;
+  const metaEl = document.getElementById('fc-srs-meta');
+  if (metaEl) {
+    if (sRaw) {
+      const dueLabel = sRaw.due <= Date.now()
+        ? 'Đang đến hạn'
+        : new Date(sRaw.due).toLocaleDateString('vi-VN');
+      metaEl.textContent = `Trạng thái SM-2 · Chu kỳ: ${sRaw.interval || 0} ngày · Ease: ${(sRaw.ease || 2.5).toFixed(2)} · Quên: ${sRaw.lapses || 0} · Lỗi sai: ${errCnt} · Hạn: ${dueLabel}`;
+    } else if (errCnt > 0) {
+      metaEl.textContent = `Đã làm sai ${errCnt} lần trong Luyện tập · Hãy chấm điểm 1–4 để đưa vào lịch SM-2.`;
+    } else {
+      metaEl.textContent = 'Thẻ mới — chấm điểm 1–4 để bắt đầu lên lịch ôn tự động.';
+    }
+  }
+
   document.getElementById('fc-note').value = STATE.notes[c.id] || '';
   document.getElementById('fc-back').classList.add('hidden');
   document.getElementById('fc-hint').classList.remove('hidden');
   document.getElementById('btn-flip').classList.remove('hidden');
   document.getElementById('rate-area').classList.add('hidden');
 
-  const s = STATE.srs[c.id] || { rep: 0, interval: 0, ease: 2.5 };
+  const s = sRaw || { rep: 0, interval: 0, ease: 2.5 };
   document.getElementById('lbl-int-2').textContent = `${Math.max(1, Math.round((s.interval || 1) * 1.2))} ngày`;
   document.getElementById('lbl-int-3').textContent = `${s.rep === 0 ? 1 : s.rep === 1 ? 3 : Math.round(s.interval * s.ease)} ngày`;
   document.getElementById('lbl-int-4').textContent = `${s.rep === 0 ? 4 : Math.round((s.interval || 2) * s.ease * 1.3)} ngày`;
@@ -1174,6 +1497,7 @@ async function rateCard(q) {
   STATE.srs[c.id] = s;
   await persistState();
   updateHeaderStats();
+  renderSRSPriorityBar();
   srsIndex++;
   renderSRSCard();
 }
@@ -1192,8 +1516,13 @@ async function saveCurrentNote() {
 function populateQuizSources() {
   const sel = document.getElementById('quiz-source');
   const prev = sel.value;
-  let opts = `<option value="ALL">🌐 Tất cả từ đã nạp (${getAllCards().length} từ)</option>`;
+  const allQ = getAllCards();
+  const pq = countPriorities(allQ);
+  let opts = `<option value="ALL">🌐 Tất cả từ đã nạp (${allQ.length} từ)</option>`;
   opts += `<option value="MISTAKES">⚠️ Chỉ từ hay sai</option>`;
+  opts += `<option value="PRIO_HIGH">🔴 Cần ôn nhiều (${pq.high} từ)</option>`;
+  opts += `<option value="PRIO_MEDIUM">🟡 Ôn củng cố (${pq.medium} từ)</option>`;
+  opts += `<option value="PRIO_LOW">🟢 Ôn duy trì (${pq.low} từ)</option>`;
   Object.keys(UNITS).sort((a,b) => {
     const [ba, na] = a.split('-'); const [bb, nb] = b.split('-');
     return ba.localeCompare(bb) || (Number(na) - Number(nb));
@@ -1227,6 +1556,9 @@ function startQuiz() {
   let pool = [];
   if (src === 'ALL') pool = getAllCards();
   else if (src === 'MISTAKES') pool = getAllCards().filter(c => (STATE.mistakes[c.id] || 0) > 0);
+  else if (src === 'PRIO_HIGH') pool = getAllCards().filter(c => getCardPriority(c.id) === 'high');
+  else if (src === 'PRIO_MEDIUM') pool = getAllCards().filter(c => getCardPriority(c.id) === 'medium');
+  else if (src === 'PRIO_LOW') pool = getAllCards().filter(c => getCardPriority(c.id) === 'low');
   else pool = getAllCards(src);
 
   if (pool.length < 4) { toast('Cần ít nhất 4 từ trong nguồn đã chọn để tạo bài tập.'); return; }
@@ -1365,6 +1697,10 @@ function renderDict() {
   let cards = getAllCards();
   if (f === 'mistakes') cards = cards.filter(c => (STATE.mistakes[c.id] || 0) > 0);
   if (f === 'notes') cards = cards.filter(c => !!STATE.notes[c.id]);
+  if (f === 'prio-high') cards = cards.filter(c => getCardPriority(c.id) === 'high');
+  if (f === 'prio-medium') cards = cards.filter(c => getCardPriority(c.id) === 'medium');
+  if (f === 'prio-low') cards = cards.filter(c => getCardPriority(c.id) === 'low');
+  if (f === 'prio-new') cards = cards.filter(c => getCardPriority(c.id) === 'new');
   if (q) {
     cards = cards.filter(c =>
       (c.w + ' ' + c.vi + ' ' + c.en + ' ' + (c.col || '')).toLowerCase().includes(q)
@@ -1379,6 +1715,7 @@ function renderDict() {
           <strong style="color:var(--primary); font-size:1.08em;">${escapeHtml(c.w)}</strong>
           <span class="badge badge-pos">${escapeHtml(c.pos)}</span>
           <span class="muted">(${CATALOG[c.book].short} U${c.unit})</span>
+          ${(() => { const pr = getCardPriority(c.id); return pr !== 'new' ? `<span class="badge ${PRIO_META[pr].cls}">${PRIO_META[pr].label}</span>` : ''; })()}
           ${STATE.mistakes[c.id] ? `<span class="badge" style="background:var(--red-soft);color:var(--red);">Sai ${STATE.mistakes[c.id]}</span>` : ''}
         </div>
         <div style="color:var(--green); font-weight:700; margin-top:2px;">${escapeHtml(c.vi)}</div>
@@ -1489,7 +1826,7 @@ const FB_STANDARD_RULES = JSON.stringify({
 
 let lastFbDiagReport = '';
 let lastFbEndpoint = '';
-const FB_APP_VERSION = 'v4';
+const FB_APP_VERSION = 'v5';
 const FB_KEY_EMPTY_TOKEN = '~e~';
 
 // Bijective key encoding for Firebase Realtime Database
