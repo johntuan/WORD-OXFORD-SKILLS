@@ -293,7 +293,7 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
 <body>
 
 <div class="topbar">
-  <div class="brand">📘 OWS Studio</div>
+  <div class="brand">📘 OWS Studio <span style="font-size:0.68em;padding:2px 6px;border-radius:6px;background:var(--primary-soft);color:var(--primary);font-weight:700;">v4</span></div>
   <div class="stats-pill">
     <span class="pill streak" id="hdr-streak">🔥 0 ngày</span>
     <span class="pill due" id="hdr-due">⏰ 0 cần ôn</span>
@@ -481,7 +481,7 @@ h3 { margin: 0 0 10px; font-size: 1.08em; }
     </div>
 
     <div class="card">
-      <h2>☁️ Đồng bộ iPhone ↔ Windows (Firebase Realtime DB)</h2>
+      <h2>☁️ Đồng bộ iPhone ↔ Windows (Firebase Realtime DB · v4)</h2>
       <p class="muted">Dán đường dẫn gốc từ <b>Build → Realtime Database → tab Data</b> (vd: <code>https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app</code>) và mã đồng bộ riêng (chữ không dấu, số, <code>-</code> hoặc <code>_</code>). Bấm <b>🩺 Kiểm tra kết nối</b> để tự chẩn đoán lỗi URL/Rules.</p>
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
@@ -683,7 +683,7 @@ async function init() {
   refreshAllUI();
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then(reg => { if (navigator.onLine) reg.update().catch(() => {}); }).catch(() => {});
   }
 }
 
@@ -1443,9 +1443,27 @@ async function importProgress(evt) {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    if (data.state) {
-      STATE = Object.assign(STATE, data.state);
+    if (data && data.state) {
+      const decoded = fbDecodeKeys(data.state);
+      const fbKeep = (STATE.firebase && STATE.firebase.url) ? STATE.firebase : (decoded.firebase || { url: '', key: '' });
+      const defaultPrefs = { font: 'sans', size: 'md', dark: false, voice: 'en-GB', voiceName: '' };
+      STATE = Object.assign({ srs: {}, notes: {}, mistakes: {}, streak: 0, lastStudyDate: null }, decoded, {
+        srs: (decoded.srs && typeof decoded.srs === 'object' && !Array.isArray(decoded.srs)) ? decoded.srs : {},
+        notes: (decoded.notes && typeof decoded.notes === 'object' && !Array.isArray(decoded.notes)) ? decoded.notes : {},
+        mistakes: (decoded.mistakes && typeof decoded.mistakes === 'object' && !Array.isArray(decoded.mistakes)) ? decoded.mistakes : {},
+        prefs: Object.assign(defaultPrefs, decoded.prefs || {}),
+        firebase: Object.assign({ url: '', key: '' }, fbKeep)
+      });
       await persistState();
+      document.getElementById('pref-font').value = STATE.prefs.font;
+      document.getElementById('pref-size').value = STATE.prefs.size;
+      document.getElementById('voice-select').value = STATE.prefs.voice;
+      const pva = document.getElementById('pref-voice-accent');
+      if (pva) pva.value = STATE.prefs.voice;
+      if (document.getElementById('fb-url')) document.getElementById('fb-url').value = STATE.firebase.url || '';
+      if (document.getElementById('fb-key')) document.getElementById('fb-key').value = STATE.firebase.key || '';
+      applyPrefs(false);
+      refreshVoiceList(false);
       refreshAllUI();
       toast('✅ Đã khôi phục tiến độ học!');
     } else {
@@ -1471,6 +1489,86 @@ const FB_STANDARD_RULES = JSON.stringify({
 
 let lastFbDiagReport = '';
 let lastFbEndpoint = '';
+const FB_APP_VERSION = 'v4';
+const FB_KEY_EMPTY_TOKEN = '~e~';
+
+// Bijective key encoding for Firebase Realtime Database
+// Forbidden key chars in RTDB: empty string, . $ # [ ] / and ASCII control chars (0x00-0x1F, 0x7F)
+function fbEncodeKey(key) {
+  const s = String(key);
+  if (!s) return FB_KEY_EMPTY_TOKEN;
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    const code = s.charCodeAt(i);
+    if (ch === '~') out += '~~';
+    else if (ch === '#') out += '~h';
+    else if (ch === '.') out += '~d';
+    else if (ch === '$') out += '~s';
+    else if (ch === '[') out += '~l';
+    else if (ch === ']') out += '~r';
+    else if (ch === '/') out += '~f';
+    else if (code < 0x20 || code === 0x7f) out += '~x' + code.toString(16).padStart(2, '0');
+    else out += ch;
+  }
+  return out;
+}
+
+function fbDecodeKey(key) {
+  const s = String(key);
+  if (s === FB_KEY_EMPTY_TOKEN) return '';
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '~' && i + 1 < s.length) {
+      const nxt = s[i + 1];
+      if (nxt === '~') { out += '~'; i++; continue; }
+      if (nxt === 'h') { out += '#'; i++; continue; }
+      if (nxt === 'd') { out += '.'; i++; continue; }
+      if (nxt === 's') { out += '$'; i++; continue; }
+      if (nxt === 'l') { out += '['; i++; continue; }
+      if (nxt === 'r') { out += ']'; i++; continue; }
+      if (nxt === 'f') { out += '/'; i++; continue; }
+      if (nxt === 'x' && i + 3 < s.length) {
+        const hex = s.slice(i + 2, i + 4);
+        if (/^[0-9a-fA-F]{2}$/.test(hex)) {
+          out += String.fromCharCode(parseInt(hex, 16));
+          i += 3;
+          continue;
+        }
+      }
+    }
+    out += s[i];
+  }
+  return out;
+}
+
+function fbEncodeKeys(val, stats = null) {
+  if (Array.isArray(val)) return val.map(v => fbEncodeKeys(v, stats));
+  if (val && typeof val === 'object') {
+    const out = {};
+    for (const k of Object.keys(val)) {
+      const v = val[k];
+      if (v === undefined) continue;
+      const ek = fbEncodeKey(k);
+      if (stats && ek !== k) stats.encodedKeys++;
+      out[ek] = fbEncodeKeys(v, stats);
+    }
+    return out;
+  }
+  return val;
+}
+
+function fbDecodeKeys(val) {
+  if (Array.isArray(val)) return val.map(v => fbDecodeKeys(v));
+  if (val && typeof val === 'object') {
+    const out = {};
+    for (const k of Object.keys(val)) {
+      out[fbDecodeKey(k)] = fbDecodeKeys(val[k]);
+    }
+    return out;
+  }
+  return val;
+}
 
 function cleanInvisible(str) {
   return String(str || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
@@ -1708,7 +1806,11 @@ function fbExplainResult(r, cfg) {
   }
 
   if (r.status === 400) {
-    tips.push('Lỗi 400 Bad Request: Yêu cầu không hợp lệ — kiểm tra lại Mã đồng bộ (không chứa dấu chấm, dấu cách, /, $, #, [, ]) hoặc dữ liệu JSON gửi đi.');
+    if (/couldn't parse key|key value can't be empty|contain \$ #/i.test(fbErr || r.rawText)) {
+      tips.push('Firebase từ chối một khóa (key) trong dữ liệu JSON vì chứa ký tự cấm (. $ # [ ] /). Bản v4 tự mã hóa khóa "#" thành "~h" trước khi gửi lên mây — nếu vẫn thấy lỗi này, hãy đảm bảo bạn đã tải bản v4 mới nhất (Ctrl + F5 trên PC hoặc tắt mở lại app trên iPhone).');
+    } else {
+      tips.push('Lỗi 400 Bad Request: Yêu cầu không hợp lệ — kiểm tra lại Mã đồng bộ (không chứa dấu chấm, dấu cách, /, $, #, [, ]) hoặc dữ liệu JSON gửi đi.');
+    }
     if (fbErr) tips.push(`Chi tiết từ Firebase: ${fbErr}`);
     return tips;
   }
@@ -1748,7 +1850,7 @@ function renderFbDiag({ level, title, cfg, steps = [], advice = [] }) {
 
   // Build plain text report for one-click copy
   const reportLines = [
-    `=== BÁO CÁO CHẨN ĐOÁN FIREBASE — OWS Studio ===`,
+    `=== BÁO CÁO CHẨN ĐOÁN FIREBASE — OWS Studio ${FB_APP_VERSION} ===`,
     `Thời gian: ${nowStr}`,
     `Kết quả: ${title}`,
     `Thiết bị: ${devStr} | Mạng: ${netStr}`,
@@ -1810,7 +1912,7 @@ function renderFbDiag({ level, title, cfg, steps = [], advice = [] }) {
       <button class="btn btn-sm" onclick="clearFbDiag()" style="padding:4px 10px; min-height:30px;">✖ Ẩn</button>
     </div>
     <div class="diag-meta">
-      <b>Thời gian:</b> ${escapeHtml(nowStr)} &nbsp;|&nbsp; <b>Mạng:</b> ${escapeHtml(netStr)} &nbsp;|&nbsp; <b>Môi trường:</b> <code>${escapeHtml(envStr)}</code>
+      <b>Thời gian:</b> ${escapeHtml(nowStr)} &nbsp;|&nbsp; <b>Mạng:</b> ${escapeHtml(netStr)} &nbsp;|&nbsp; <b>Môi trường:</b> <code>${escapeHtml(envStr)}</code> &nbsp;|&nbsp; <b>Bản:</b> <code>${FB_APP_VERSION}</code>
     </div>
     ${cfg && cfg.endpoint ? `
       <div class="muted" style="font-size:0.86em;"><b>Đường dẫn REST đang gọi:</b></div>
@@ -1925,11 +2027,12 @@ async function diagnoseFirebase() {
     }
   }
 
-  // Step 2: WRITE test on safe child node (_ows_diag.json) so real progress is NEVER overwritten
+  // Step 2: WRITE test on safe child node (_ows_diag.json) using encoded `#` key
+  const diagPayload = fbEncodeKeys({ ping: Date.now(), source: IS_IOS ? 'iphone' : 'windows', keyCheck: { 'basic-1#0': true } });
   const rPut = await fbFetchDetail(cfg.diagEndpoint, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ping: Date.now(), source: IS_IOS ? 'iphone' : 'windows' })
+    body: JSON.stringify(diagPayload)
   });
   steps.push(fbBuildStepObj('Kiểm tra GHI thử an toàn (PUT → _ows_diag.json)', rPut));
 
@@ -1976,25 +2079,34 @@ async function syncPush() {
   }
 
   // Push progress without overwriting other devices' local Firebase credentials
-  const payloadState = Object.assign({}, STATE);
-  delete payloadState.firebase;
+  // Encode forbidden Firebase RTDB key chars (e.g. "intermediate-1#0" -> "intermediate-1~h0")
+  const rawState = Object.assign({}, STATE);
+  delete rawState.firebase;
+  const encodeStats = { encodedKeys: 0 };
+  const safeState = fbEncodeKeys(rawState, encodeStats);
 
   const r = await fbFetchDetail(cfg.endpoint, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ updatedAt: Date.now(), state: payloadState })
+    body: JSON.stringify({ updatedAt: Date.now(), keyEncoding: 'ows-tilde-v1', state: safeState })
   });
   const step = fbBuildStepObj('Đẩy tiến độ học lên mây (PUT)', r);
 
   if (r.ok) {
     const srsCount = Object.keys(STATE.srs || {}).length;
     const noteCount = Object.keys(STATE.notes || {}).length;
+    const encNote = encodeStats.encodedKeys > 0
+      ? `Đã tự mã hóa an toàn ${encodeStats.encodedKeys} khóa chứa "#" hoặc ký tự đặc biệt để tương thích Firebase Realtime DB.`
+      : 'Không có khóa nào cần mã hóa thêm.';
     renderFbDiag({
       level: 'ok',
       title: '☁️ Đã đẩy tiến độ lên Firebase thành công!',
       cfg,
       steps: [step],
-      advice: cfg.warnings.concat([`Đã đồng bộ ${srsCount} thẻ SRS, ${noteCount} ghi chú cá nhân và chuỗi ${STATE.streak || 0} ngày học lên mã "${cfg.cleanKey}".`])
+      advice: cfg.warnings.concat([
+        `Đã đồng bộ ${srsCount} thẻ SRS, ${noteCount} ghi chú cá nhân và chuỗi ${STATE.streak || 0} ngày học lên mã "${cfg.cleanKey}".`,
+        encNote
+      ])
     });
     toast('☁️ Đã đẩy tiến độ lên Firebase thành công!');
   } else {
@@ -2048,11 +2160,16 @@ async function syncPull() {
 
   const data = r.isJson ? r.parsedJson : null;
   if (data && data.state) {
+    const decodedState = fbDecodeKeys(data.state);
     const fbKeep = STATE.firebase;
     const defaultPrefs = { font: 'sans', size: 'md', dark: false, voice: 'en-GB', voiceName: '' };
-    STATE = Object.assign(STATE, data.state);
-    STATE.firebase = fbKeep;
-    STATE.prefs = Object.assign(defaultPrefs, data.state.prefs || {});
+    STATE = Object.assign({ srs: {}, notes: {}, mistakes: {}, streak: 0, lastStudyDate: null }, decodedState, {
+      srs: (decodedState.srs && typeof decodedState.srs === 'object' && !Array.isArray(decodedState.srs)) ? decodedState.srs : {},
+      notes: (decodedState.notes && typeof decodedState.notes === 'object' && !Array.isArray(decodedState.notes)) ? decodedState.notes : {},
+      mistakes: (decodedState.mistakes && typeof decodedState.mistakes === 'object' && !Array.isArray(decodedState.mistakes)) ? decodedState.mistakes : {},
+      prefs: Object.assign(defaultPrefs, decodedState.prefs || {}),
+      firebase: fbKeep
+    });
     await persistState();
     document.getElementById('pref-font').value = STATE.prefs.font;
     document.getElementById('pref-size').value = STATE.prefs.size;
